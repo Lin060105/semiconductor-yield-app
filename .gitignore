@@ -6,6 +6,7 @@ venv/
 env/
 .env
 .ipynb_checkpoints/
+.pytest_cache/
 
 # --- IDE & 系統檔 ---
 .vscode/
@@ -22,10 +23,16 @@ logs/
 # 只保留圖片 (.png) 和報告文件 (.md)
 # 排除 reports 資料夾內跑出的 CSV、IPYNB 或其他暫存檔
 reports/*.csv
+!reports/model_comparison.csv
 reports/*.ipynb
 reports/catboost_info/
 reports/.ipynb_checkpoints/
+reports/*.log
+reports/*.pkl
+reports/secom_processed.csv
 
 # --- 資料夾排除 ---
 # 如果你有不需要上傳的大型資料集，可以取消下面這行的註解
 # data/secom_processed.csv
+secom_processed.csv
+required_features.pkl

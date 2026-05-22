@@ -21,8 +21,8 @@ graph TD
     subgraph PyCaret Training [PyCaret 自動化訓練環境]
         Setup["⚖️ 環境設定 (Setup)\n(SMOTE 不平衡處理, 正規化)"]:::process
         Compare["🏎️ 模型競賽\n(RF, XGBoost, LightGBM, CatBoost)"]:::model
-        BestModel["🏆 選定最佳模型\n(CatBoost Classifier)"]:::model
-        Tuning["🔧 模型優化與校準"]:::model
+        BestModel["🏆 依 Recall/PR-AUC 選定模型"]:::model
+        Tuning["🔧 Threshold 調整與機率校準"]:::model
     end
 
     Eval["📊 模型評估\n(AUC, Recall, Confusion Matrix)"]:::output
@@ -41,6 +41,7 @@ graph TD
     Eval --> Explain
     BestModel --> Deployment
 
+```
 
 ## 📝 詳細步驟說明
 
@@ -55,8 +56,9 @@ graph TD
 ### 2. 模型訓練 (Model Training)
 使用 **PyCaret** 框架進行自動化機器學習：
 * **不平衡處理**：由於良率異常 (Fail) 樣本極少 (~6%)，訓練過程使用 **SMOTE** 進行過採樣。
-* **模型比較**：針對 Recall (召回率) 進行優化，比較了 Random Forest, XGBoost, LightGBM 與 CatBoost。
-* **最終選擇**：**CatBoost** 因在 Recall 與 F1-Score 表現最佳而被選為最終模型。
+* **模型比較**：針對 Recall (召回率)、PR-AUC 與業務成本進行優化，比較 Random Forest、XGBoost、LightGBM 與 CatBoost。
+* **決策閾值**：模型輸出機率後，透過 App 的 Fail threshold 調整漏抓壞品與過度攔截之間的取捨。
+* **最終選擇**：以最新 `reports/model_comparison.csv` 與 holdout 指標為準，不在文件中硬寫單一模型為最佳。
 
 
 ### 3. 可解釋性分析 (Explainability)

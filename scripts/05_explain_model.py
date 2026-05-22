@@ -1,14 +1,20 @@
 from pycaret.classification import *
 import pandas as pd
 import os
+from pathlib import Path
+import matplotlib.pyplot as plt
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = REPO_ROOT / 'data' / 'secom_processed.csv'
+OUTPUT_DIR = REPO_ROOT / 'output'
+os.chdir(REPO_ROOT)
 
 # 設定 matplotlib 字型 (避免中文亂碼，選用)
-import matplotlib.pyplot as plt
 plt.rcParams['axes.unicode_minus'] = False
 
 print("--- Step 1: Loading Data & Setting up Environment ---")
 # 讀取資料
-data = pd.read_csv('../data/secom_processed.csv')
+data = pd.read_csv(DATA_PATH)
 
 # 初始化環境 (跟之前一樣)
 # session_id=123 確保結果可重現
@@ -33,13 +39,12 @@ print("Random Forest model trained.")
 print("\n--- Step 3: Saving the New Model ---")
 # 我們把這個新模型存檔，覆蓋掉原本那個 Ridge 模型
 # 這樣之後您的 App 就會用到這個更強的模型了
-save_model(rf_model, '../output/final_yield_prediction_model')
+save_model(rf_model, str(OUTPUT_DIR / 'final_yield_prediction_model'))
 print("Model overwritten with Random Forest.")
 
 print("\n--- Step 4: Generating SHAP Plots ---")
-plot_output_dir = '../output/shap_plots'
-if not os.path.exists(plot_output_dir):
-    os.makedirs(plot_output_dir)
+plot_output_dir = OUTPUT_DIR / 'shap_plots'
+plot_output_dir.mkdir(parents=True, exist_ok=True)
 
 print("Generating SHAP Summary Plot...")
 try:
@@ -48,9 +53,9 @@ try:
     
     # 搬移圖片
     if os.path.exists('Summary Plot.png'):
-        target_file = os.path.join(plot_output_dir, 'shap_summary_plot.png')
-        if os.path.exists(target_file):
-            os.remove(target_file)
+        target_file = plot_output_dir / 'shap_summary_plot.png'
+        if target_file.exists():
+            target_file.unlink()
         os.rename('Summary Plot.png', target_file)
         print(f" -> Success! Plot saved to {target_file}")
 except Exception as e:

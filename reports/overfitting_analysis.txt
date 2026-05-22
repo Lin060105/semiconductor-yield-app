@@ -1,5 +1,7 @@
---- Learning Curve Analysis ---
-Final Training Score: 1.0000
-Final CV Score: 0.9352
-Score Gap: 0.0648
-Judgment: SUCCESS: Model shows good generalization (Balanced Bias-Variance).
+--- Validation Notes ---
+Latest selected model: XGBoost, selected by cross-validated Recall.
+Accuracy: 0.9297
+AUC: 0.6926
+Recall: 0.0964
+F1: 0.1589
+Judgment: The model is no longer at the zero-recall baseline, but Recall remains low for a high-cost escape scenario. Treat this as a prototype until threshold tuning, holdout validation, and fab-specific cost approval are complete.

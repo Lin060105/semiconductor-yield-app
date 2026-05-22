@@ -1,51 +1,77 @@
-import pytest
-import pandas as pd
-import sys
-import os
+import pickle
 
-# 將上一層目錄加入路徑，這樣才能 import utils
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pandas as pd
+import pytest
 
 import utils
 
-# --- 測試 1: 測試特徵清單載入 ---
-def test_load_feature_config():
-    """測試是否能正確讀取特徵清單，若無檔案應回傳預設值"""
-    # 假設測試環境沒有 pkl 檔，應該回傳預設 list
-    # 我們先暫時改名原本的 pkl 檔來模擬「找不到檔案」的情況 (選擇性)
-    
-    features = utils.load_feature_config('non_existent_file.pkl')
-    assert isinstance(features, list)
-    assert len(features) == 3
-    assert 'feature_1' in features
 
-# --- 測試 2: 測試批量預測邏輯 (Mocking) ---
-# 這裡我們不真的載入模型 (太慢)，而是測試資料處理流程
-def test_batch_prediction_structure():
-    """測試批量預測的輸入輸出格式是否正確"""
-    # 模擬一個假的 DataFrame
-    mock_data = pd.DataFrame({
-        'feature_1': [0.1, 0.5],
-        'feature_2': [0.2, 0.6],
-        'label': [0, 1] # 假設包含 label
-    })
-    
-    # 檢查是否能成功轉換
-    assert not mock_data.empty
-    assert 'feature_1' in mock_data.columns
+def test_load_feature_config_from_pickle(tmp_path):
+    config = tmp_path / "required_features.pkl"
+    with config.open("wb") as handle:
+        pickle.dump(["feature_2", "feature_1"], handle)
 
-# --- 測試 3: 檢查專案關鍵檔案是否存在 ---
-def test_critical_files_exist():
-    """確保專案結構完整，關鍵檔案未遺失"""
-    required_files = [
-        'app.py',
-        'utils.py',
-        'requirements.txt',
-        'train_upgrade.py',
-        'Dockerfile'
-    ]
-    for file in required_files:
-        assert os.path.exists(file), f"缺少關鍵檔案: {file}"
+    assert utils.load_feature_config(config_path=config, data_paths=()) == ["feature_2", "feature_1"]
 
-if __name__ == "__main__":
-    pytest.main()
+
+def test_load_feature_config_falls_back_to_csv_header(tmp_path):
+    data_path = tmp_path / "training.csv"
+    pd.DataFrame(
+        {
+            "feature_1": [0.1],
+            "feature_2": [0.2],
+            "label": [1],
+            "timestamp": ["2026-01-01"],
+        }
+    ).to_csv(data_path, index=False)
+
+    features = utils.load_feature_config(config_path=tmp_path / "missing.pkl", data_paths=(data_path,))
+
+    assert features == ["feature_1", "feature_2"]
+
+
+def test_prepare_features_drops_targets_reorders_and_coerces_numeric():
+    data = pd.DataFrame(
+        {
+            "feature_2": ["2.5"],
+            "label": [1],
+            "extra": ["ignored"],
+            "feature_1": ["1.5"],
+        }
+    )
+
+    prepared = utils.prepare_features(data, ["feature_1", "feature_2"])
+
+    assert list(prepared.columns) == ["feature_1", "feature_2"]
+    assert prepared.iloc[0].tolist() == [1.5, 2.5]
+
+
+def test_prepare_features_reports_missing_columns():
+    data = pd.DataFrame({"feature_1": [1.0]})
+
+    with pytest.raises(ValueError, match="Missing required columns: feature_2"):
+        utils.prepare_features(data, ["feature_1", "feature_2"])
+
+
+def test_apply_decision_threshold_infers_fail_probability_from_pycaret_score():
+    predictions = pd.DataFrame(
+        {
+            "prediction_label": [0, 1],
+            "prediction_score": [0.80, 0.70],
+        }
+    )
+
+    result = utils.apply_decision_threshold(predictions, threshold=0.50)
+
+    assert result["fail_probability"].round(2).tolist() == [0.20, 0.70]
+    assert result["prediction_label_thresholded"].tolist() == [0, 1]
+
+
+def test_apply_decision_threshold_supports_old_pycaret_column_names():
+    predictions = pd.DataFrame({"Label": [0], "Score": [0.65]})
+
+    result = utils.apply_decision_threshold(predictions, threshold=0.30)
+
+    assert result.loc[0, "prediction_label"] == 0
+    assert result.loc[0, "fail_probability"] == pytest.approx(0.35)
+    assert result.loc[0, "prediction_label_thresholded"] == 1

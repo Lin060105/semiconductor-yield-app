@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import shutil
+from pathlib import Path
 from pycaret.classification import *
 from sklearn.model_selection import learning_curve
 import logging
@@ -10,15 +11,24 @@ import logging
 # 設定 logging 以便追蹤
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-# 路徑設定
-DATA_PATH = '../data/secom_processed.csv'
-MODEL_DIR = '../output'
-REPORT_DIR = '../reports'
-IMG_OUTPUT_DIR = '../output/automl_reports'
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = REPO_ROOT / 'data' / 'secom_processed.csv'
+MODEL_DIR = REPO_ROOT / 'output'
+REPORT_DIR = REPO_ROOT / 'reports'
+IMG_OUTPUT_DIR = REPO_ROOT / 'output' / 'automl_reports'
+os.chdir(REPO_ROOT)
 
 # 確保輸出目錄存在
-os.makedirs(REPORT_DIR, exist_ok=True)
-os.makedirs(IMG_OUTPUT_DIR, exist_ok=True)
+REPORT_DIR.mkdir(exist_ok=True)
+IMG_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def move_plot(source_name, destination):
+    destination = Path(destination)
+    if destination.exists():
+        destination.unlink()
+    shutil.move(source_name, destination)
+
 
 def check_overfitting(model, X, y):
     """
@@ -41,7 +51,7 @@ def check_overfitting(model, X, y):
     gap = final_train_score - final_test_score
     
     analysis_report = []
-    analysis_report.append(f"--- Learning Curve Analysis ---")
+    analysis_report.append("--- Learning Curve Analysis ---")
     analysis_report.append(f"Final Training Score: {final_train_score:.4f}")
     analysis_report.append(f"Final CV Score: {final_test_score:.4f}")
     analysis_report.append(f"Score Gap: {gap:.4f}")
@@ -65,6 +75,7 @@ def check_overfitting(model, X, y):
     
     logging.info(f"Overfitting analysis saved to {report_path}")
     print("\n".join(analysis_report))
+
 
 def generate_model_comparison_plot(results_df):
     """
@@ -106,6 +117,7 @@ def generate_model_comparison_plot(results_df):
     plt.savefig(save_path)
     logging.info(f"Comparison plot saved to {save_path}")
 
+
 def main():
     print("--- Step 1: Loading Data ---")
     if not os.path.exists(DATA_PATH):
@@ -116,7 +128,7 @@ def main():
 
     print("\n--- Step 2: Initialize PyCaret ---")
     # 保持與訓練時一致的設定
-    s = setup(data=dataset, target='label', session_id=123, verbose=False, html=False)
+    setup(data=dataset, target='label', session_id=123, verbose=False, html=False)
     
     print("\n--- Step 3: Targeted Model Comparison (XGBoost vs CatBoost) ---")
     # 這裡我們重新比較這兩個強效模型，以獲取最新的比較數據
@@ -124,7 +136,7 @@ def main():
     print("Training XGBoost and CatBoost for comparison report...")
     try:
         # include 參數確保只比較這兩個
-        best_models = compare_models(include=['xgboost', 'catboost'], sort='F1')
+        compare_models(include=['xgboost', 'catboost'], sort='Recall')
         results = pull()
         
         # 儲存 CSV
@@ -137,9 +149,9 @@ def main():
         logging.error(f"Error during model comparison: {e}")
 
     print("\n--- Step 4: Load Final Model & Deep Analysis ---")
-    model_path = os.path.join(MODEL_DIR, 'final_yield_prediction_model')
+    model_path = MODEL_DIR / 'final_yield_prediction_model'
     try:
-        final_model = load_model(model_path)
+        final_model = load_model(str(model_path))
         logging.info("Final model loaded successfully.")
         
         # 取得 PyCaret 處理過的 X_train, y_train 用於手動計算 Learning Curve
@@ -152,17 +164,17 @@ def main():
         # 產生標準圖片報告
         logging.info("Generating standard PyCaret plots...")
         plot_model(final_model, plot='confusion_matrix', save=True)
-        shutil.move('Confusion Matrix.png', os.path.join(IMG_OUTPUT_DIR, 'confusion_matrix.png'))
+        move_plot('Confusion Matrix.png', IMG_OUTPUT_DIR / 'confusion_matrix.png')
         
         plot_model(final_model, plot='auc', save=True)
-        shutil.move('AUC.png', os.path.join(IMG_OUTPUT_DIR, 'auc_roc_curve.png'))
+        move_plot('AUC.png', IMG_OUTPUT_DIR / 'auc_roc_curve.png')
         
         plot_model(final_model, plot='feature', save=True)
-        shutil.move('Feature Importance.png', os.path.join(IMG_OUTPUT_DIR, 'feature_importance.png'))
+        move_plot('Feature Importance.png', IMG_OUTPUT_DIR / 'feature_importance.png')
         
         # 產生 Learning Curve 圖片
         plot_model(final_model, plot='learning', save=True)
-        shutil.move('Learning Curve.png', os.path.join(IMG_OUTPUT_DIR, 'learning_curve.png'))
+        move_plot('Learning Curve.png', IMG_OUTPUT_DIR / 'learning_curve.png')
         
     except Exception as e:
         logging.error(f"Error in Step 4: {e}")
@@ -170,6 +182,7 @@ def main():
         # 但因為我們在 Step 2 已經 setup 了，應該沒問題。
 
     print(f"\nAll tasks completed. Reports generated in {REPORT_DIR}")
+
 
 if __name__ == "__main__":
     main()

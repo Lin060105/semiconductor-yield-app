@@ -31,10 +31,9 @@ jobs:
     - name: Lint with flake8
       run: |
         # 停止建置如果出現語法錯誤 (E9, F63, F7, F82)
-        # 警告其他風格問題但不停止 (exit-zero)
-        # 忽略 E501 (行太長) 和 F401 (import未被使用 - PyCaret 常見狀況)
+        # 主要規則集中在 .flake8，並排除已產生的 ML artifacts
         flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics --ignore=E501,W503,F401
+        flake8 app.py utils.py tests scripts --count --statistics
 
     - name: Test with pytest
       run: |
