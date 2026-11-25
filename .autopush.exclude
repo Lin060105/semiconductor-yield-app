@@ -1,0 +1,28 @@
+# 每行一個 pattern（支援 PowerShell wildcard）
+# 命中 exclude 的未追蹤新檔案，不會被自動加入 commit
+
+__pycache__/*
+__pycache__/**/*
+.pytest_cache/*
+.pytest_cache/**/*
+.ipynb_checkpoints/*
+.ipynb_checkpoints/**/*
+catboost_info/*
+catboost_info/**/*
+logs/*
+logs/**/*
+
+# 產物/大檔案（預設不自動新增）
+output/*
+output/**/*
+reports/*
+reports/**/*
+data/*
+data/**/*
+*.pkl
+*.log
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf

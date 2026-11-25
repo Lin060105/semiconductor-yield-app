@@ -1,0 +1,29 @@
+# 每行一個 pattern（支援 PowerShell wildcard）
+# 只會自動加入「未追蹤的新檔案」；已追蹤檔案的修改/刪除會用 git add -u 一律納入
+#
+# 建議：把你確定想上版控的檔案類型/目錄放這裡
+
+*.py
+*.md
+*.txt
+*.yml
+*.yaml
+*.toml
+*.json
+*.dockerignore
+Dockerfile
+requirements*.txt
+.gitignore
+.gitattributes
+.flake8
+
+.github/*
+.github/**/*
+.devcontainer/*
+.devcontainer/**/*
+docs/*
+docs/**/*
+scripts/*
+scripts/**/*
+tests/*
+tests/**/*
