@@ -12,7 +12,7 @@ plt.switch_backend('Agg')
 print("🚀 開始執行模型升級與報告生成程序 (v4.0 專業多模型版)...")
 
 # --- 0. 環境準備 ---
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[1]  # legacy/ -> repository root
 REPORT_DIR = REPO_ROOT / 'reports'
 OUTPUT_DIR = REPO_ROOT / 'output'
 os.chdir(REPO_ROOT)

@@ -1,3 +1,5 @@
+# Legacy Streamlit demo image (first-generation PyCaret model). It is not the
+# research environment; research uses requirements-lock.txt on CPython 3.9.
 # 使用輕量級的 Python 3.9 環境 (PyCaret 3.x 支援度最佳)
 FROM python:3.9-slim
 
