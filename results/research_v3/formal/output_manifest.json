@@ -1,0 +1,58 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 10266,
+      "path": "aggregate_metrics.csv",
+      "sha256": "07a5fcdc37f373f6a031e3b230c9d04c1c7b2020a828a9af13578df2d33d7111"
+    },
+    {
+      "bytes": 249375,
+      "path": "inner_selection_trace.csv",
+      "sha256": "c8c640da0e7eb22fcf9cc3e1c607dfd3f793ffaf8e5668629639e663e57032c0"
+    },
+    {
+      "bytes": 1532,
+      "path": "model_strategy_compatibility.csv",
+      "sha256": "8de059f7eee27e608fb30be37a7a0bd65406b5ac99628520fa132f433d49de83"
+    },
+    {
+      "bytes": 5257,
+      "path": "outer_fold_selections.csv",
+      "sha256": "84299986ecb2d61c68f7bbd7112be2d9ffc340963c2eb4ebb4660ae10e524de2"
+    },
+    {
+      "bytes": 10050,
+      "path": "outer_test_metrics.csv",
+      "sha256": "8df9000811c768aa289619aa16712a897c04020190466566f10a737e4aec2ddb"
+    },
+    {
+      "bytes": 1601724,
+      "path": "outer_test_predictions.csv",
+      "sha256": "15b66fb1136cf5de78500506c1a35cc203740fac4c433a6541d99e883edf828e"
+    },
+    {
+      "bytes": 4034,
+      "path": "resolved_config.yaml",
+      "sha256": "1a375635c060bb35827429dae6f4d06478148524e2953290dbeacd2b87a3e778"
+    },
+    {
+      "bytes": 563,
+      "path": "run_metadata.csv",
+      "sha256": "35c75759774024ee483bb868562f02d6d2ec0378ba5187f4973a74a03a8e45d5"
+    },
+    {
+      "bytes": 11042,
+      "path": "run_provenance.json",
+      "sha256": "db657102ee5331fadc91586e6fbac089941b94dfc1f146354d8f8a0a0761620a"
+    },
+    {
+      "bytes": 3621,
+      "path": "statistical_inference.csv",
+      "sha256": "7f78df8d06b5dab1f332793bec370c9fc833138842656858b824d24afcfb5f25"
+    }
+  ],
+  "generated_at_utc": "2026-07-14T14:15:48.036634+00:00",
+  "manifest_self_included": false,
+  "schema_version": 1
+}

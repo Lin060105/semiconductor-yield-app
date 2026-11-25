@@ -1,0 +1,374 @@
+{
+  "config": {
+    "path": "resolved_config.yaml",
+    "sha256": "1a375635c060bb35827429dae6f4d06478148524e2953290dbeacd2b87a3e778"
+  },
+  "git": {
+    "available": true,
+    "dirty": true,
+    "sha": "0f5af2c1c66c7349a14a1b2742806b2b7d43d647",
+    "status_porcelain": [
+      "M .gitattributes",
+      " M .github/workflows/ci.yaml",
+      " M .gitignore",
+      " M README.md",
+      " M app.py",
+      " M docs/data_pipeline.md",
+      " M requirements.txt",
+      "?? .autopush.exclude",
+      "?? .autopush.include",
+      "?? .python-version",
+      "?? AGENTS.md",
+      "?? config.yaml",
+      "?? config_research_v2.yaml",
+      "?? config_temporal.yaml",
+      "?? data/README.md",
+      "?? data/secom_metadata.yaml",
+      "?? docs/clean_machine_verification_2026-07-14.md",
+      "?? docs/manuscript_draft.md",
+      "?? docs/project_tutorial.md",
+      "?? docs/publication_readiness_report_zh.md",
+      "?? docs/related_work_matrix.md",
+      "?? docs/reproducibility.md",
+      "?? docs/research_progress_report_zh.md",
+      "?? docs/research_v3_metrics_inference_audit_zh.md",
+      "?? docs/results_consistency_audit.md",
+      "?? docs/reviewer_response_risk.md",
+      "?? docs/scheduled_push_setup.md",
+      "?? docs/temporal_validation_research_v3.md",
+      "?? docs/version_control_inventory_zh.md",
+      "?? experiments/__init__.py",
+      "?? experiments/data_integrity.py",
+      "?? experiments/data_pipeline.py",
+      "?? experiments/metrics.py",
+      "?? experiments/modeling.py",
+      "?? experiments/nested_protocol.py",
+      "?? experiments/operational_metrics.py",
+      "?? experiments/output_validation.py",
+      "?? experiments/reproducibility.py",
+      "?? experiments/research_runner.py",
+      "?? experiments/statistical_inference.py",
+      "?? experiments/temporal_drift.py",
+      "?? experiments/temporal_protocol.py",
+      "?? export_research_model.py",
+      "?? requirements-dev.txt",
+      "?? requirements-legacy.txt",
+      "?? requirements-lock.txt",
+      "?? requirements-research.txt",
+      "?? results/best_model_summary.csv",
+      "?? results/cumulative_gain_curve_best.png",
+      "?? results/cumulative_gain_curves.csv",
+      "?? results/dataset_splits.csv",
+      "?? results/dataset_summary.csv",
+      "?? results/experiment_results.csv",
+      "?? results/experiment_status.csv",
+      "?? results/local_explanation_case_studies.csv",
+      "?? results/research_v2/ablation_results.csv",
+      "?? results/research_v2/best_model_summary.csv",
+      "?? results/research_v2/calibration_curve.csv",
+      "?? results/research_v2/calibration_summary.csv",
+      "?? results/research_v2/compact_snapshot_manifest.json",
+      "?? results/research_v2/cost_sensitivity.csv",
+      "?? results/research_v2/cost_sensitivity_by_seed.csv",
+      "?? results/research_v2/cumulative_gain_curve_best.png",
+      "?? results/research_v2/cumulative_gain_curves.csv",
+      "?? results/research_v2/dataset_splits.csv",
+      "?? results/research_v2/dataset_summary.csv",
+      "?? results/research_v2/experiment_results.csv",
+      "?? results/research_v2/experiment_status.csv",
+      "?? results/research_v2/metric_ci_summary.csv",
+      "?? results/research_v2/paired_comparisons.csv",
+      "?? results/research_v2/paper_results_summary.md",
+      "?? results/research_v2/run_metadata.csv",
+      "?? results/research_v2/threshold_sweep.csv",
+      "?? results/research_v2/top20_model_summary.csv",
+      "?? results/research_v3/temporal_formal/aggregate_metrics.csv",
+      "?? results/research_v3/temporal_formal/capacity_utility_curve.csv",
+      "?? results/research_v3/temporal_formal/capacity_utility_curve.png",
+      "?? results/research_v3/temporal_formal/cost_threshold_sensitivity.csv",
+      "?? results/research_v3/temporal_formal/feature_drift.csv",
+      "?? results/research_v3/temporal_formal/output_manifest.json",
+      "?? results/research_v3/temporal_formal/resolved_config.yaml",
+      "?? results/research_v3/temporal_formal/run_metadata.csv",
+      "?? results/research_v3/temporal_formal/run_provenance.json",
+      "?? results/research_v3/temporal_formal/sensitivity_analysis.csv",
+      "?? results/research_v3/temporal_formal/statistical_inference.csv",
+      "?? results/research_v3/temporal_formal/temporal_test_metrics.csv",
+      "?? results/research_v3/temporal_formal/temporal_test_predictions.csv",
+      "?? results/research_v3/temporal_formal/validation_selection.csv",
+      "?? results/research_v3/temporal_formal/window_summary.csv",
+      "?? results/run_metadata.csv",
+      "?? results/shap_fail_pass_difference.csv",
+      "?? results/shap_fail_pass_difference_by_seed.csv",
+      "?? results/shap_fail_vs_pass_difference.png",
+      "?? results/shap_global_summary.png",
+      "?? results/shap_top20_by_seed.csv",
+      "?? results/shap_top20_stability.csv",
+      "?? results/shap_top20_stability.png",
+      "?? results/threshold_sweep.csv",
+      "?? results/top20_model_summary.csv",
+      "?? run_experiment.py",
+      "?? run_research_v2.py",
+      "?? run_shap_analysis.py",
+      "?? run_temporal_experiment.py",
+      "?? schemas/research-output-schema.yaml",
+      "?? scripts/create_compact_snapshot_manifest.py",
+      "?? scripts/scheduled_push.ps1",
+      "?? scripts/validate_research_outputs.py",
+      "?? scripts/verify_secom_data.py",
+      "?? tests/test_experiments.py",
+      "?? tests/test_nested_protocol.py",
+      "?? tests/test_reproducibility.py",
+      "?? tests/test_research_outputs.py",
+      "?? tests/test_statistical_inference.py",
+      "?? tests/test_temporal_protocol.py"
+    ]
+  },
+  "packages": [
+    {
+      "name": "catboost",
+      "version": "1.2.2"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6"
+    },
+    {
+      "name": "contourpy",
+      "version": "1.3.0"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1"
+    },
+    {
+      "name": "exceptiongroup",
+      "version": "1.3.1"
+    },
+    {
+      "name": "flake8",
+      "version": "6.1.0"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.60.2"
+    },
+    {
+      "name": "graphviz",
+      "version": "0.21"
+    },
+    {
+      "name": "imbalanced-learn",
+      "version": "0.10.1"
+    },
+    {
+      "name": "importlib_resources",
+      "version": "6.5.2"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0"
+    },
+    {
+      "name": "joblib",
+      "version": "1.2.0"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.4.7"
+    },
+    {
+      "name": "lightgbm",
+      "version": "3.3.5"
+    },
+    {
+      "name": "llvmlite",
+      "version": "0.43.0"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.7.5"
+    },
+    {
+      "name": "mccabe",
+      "version": "0.7.0"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.21.0"
+    },
+    {
+      "name": "numba",
+      "version": "0.60.0"
+    },
+    {
+      "name": "numpy",
+      "version": "1.23.5"
+    },
+    {
+      "name": "packaging",
+      "version": "26.2"
+    },
+    {
+      "name": "pandas",
+      "version": "1.5.3"
+    },
+    {
+      "name": "pillow",
+      "version": "11.3.0"
+    },
+    {
+      "name": "pip",
+      "version": "23.0.1"
+    },
+    {
+      "name": "plotly",
+      "version": "6.9.0"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0"
+    },
+    {
+      "name": "pycodestyle",
+      "version": "2.11.1"
+    },
+    {
+      "name": "pyflakes",
+      "version": "3.1.0"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.2"
+    },
+    {
+      "name": "pytest",
+      "version": "7.4.4"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0"
+    },
+    {
+      "name": "pytz",
+      "version": "2026.2"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.1"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.2.2"
+    },
+    {
+      "name": "scipy",
+      "version": "1.10.1"
+    },
+    {
+      "name": "setuptools",
+      "version": "79.0.1"
+    },
+    {
+      "name": "shap",
+      "version": "0.41.0"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0"
+    },
+    {
+      "name": "slicer",
+      "version": "0.0.7"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.6.0"
+    },
+    {
+      "name": "tomli",
+      "version": "2.4.1"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.68.4"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "wheel",
+      "version": "0.47.0"
+    },
+    {
+      "name": "xgboost",
+      "version": "1.7.6"
+    },
+    {
+      "name": "zipp",
+      "version": "3.23.1"
+    }
+  ],
+  "protocol": "random_stratified_nested_cv_secondary",
+  "python": {
+    "executable": "D:\\AutoML_Semiconductor_Yield_forCodex\\venv\\Scripts\\python.exe",
+    "implementation": "CPython",
+    "version": "3.9.25"
+  },
+  "raw_data": [
+    {
+      "bytes": 5389983,
+      "path": "data/secom_features.txt",
+      "role": "features",
+      "sha256": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+      "source_name": "secom.data",
+      "variant": "official_crlf",
+      "verified": true
+    },
+    {
+      "bytes": 40638,
+      "path": "data/secom_labels.txt",
+      "role": "labels",
+      "sha256": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03",
+      "source_name": "secom_labels.data",
+      "variant": "official_crlf",
+      "verified": true
+    }
+  ],
+  "run_metadata": {
+    "candidate_count": 56,
+    "config_sha256": "1a375635c060bb35827429dae6f4d06478148524e2953290dbeacd2b87a3e778",
+    "git_dirty": true,
+    "git_sha": "0f5af2c1c66c7349a14a1b2742806b2b7d43d647",
+    "inference_method": "corrected_resampled_t",
+    "outer_fold_count": 5,
+    "outer_fold_metrics_treated_as_iid": false,
+    "primary_baseline_candidate_id": "logistic_regression|no_resampling|80|none|{\"C\":1.0,\"solver\":\"liblinear\"}",
+    "primary_claim_class": "confirmatory",
+    "primary_metric": "cost_per_sample",
+    "protocol": "random_stratified_nested_cv_secondary",
+    "secondary_multiplicity_correction": "holm",
+    "unique_primary_endpoint": "cost_per_sample"
+  },
+  "runtime": {
+    "elapsed_seconds": 7134.9993215,
+    "finished_at_utc": "2026-07-14T14:15:48.036634+00:00",
+    "started_at_utc": "2026-07-14T12:16:53.045150+00:00"
+  },
+  "schema_version": 1,
+  "status": "success",
+  "system": {
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 16,
+    "machine": "AMD64",
+    "os": "Windows-10-10.0.26200-SP0",
+    "release": "10",
+    "system": "Windows",
+    "version": "10.0.26200"
+  }
+}
