@@ -21,7 +21,7 @@ def parse_args():
 def load_best_setting(results_dir):
     summary_path = Path(results_dir) / "best_model_summary.csv"
     if not summary_path.exists():
-        raise FileNotFoundError(f"Run python run_experiment.py first. Missing: {summary_path}")
+        raise FileNotFoundError(f"Run python run_research_v2.py first. Missing: {summary_path}")
     best = pd.read_csv(summary_path).iloc[0]
     return best["model_name"], best["sampling_method"]
 

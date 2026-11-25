@@ -4,6 +4,8 @@
 
 請注意：這不是已可上線的晶圓廠決策系統，也不是製程根因診斷工具。SECOM 資料小、feature 匿名，而且沒有外部 fab 驗證；因此本專案的重點是嚴謹評估流程，不是宣稱可直接部署。
 
+> **版本提醒：** 本手冊的結果章節仍以 research v2（歷史 snapshot）為例。目前的正式結果是 research v3：primary 為時序驗證（`run_temporal_experiment.py`、`results/research_v3/temporal_formal/`），secondary 為 random nested CV（`run_experiment.py`、`results/research_v3/formal/`）。v3 的結果是負面的（時序驗證下模型沒有比「完全不 review」便宜），講解請以 `docs/project_report_zh.md` 為準。
+
 ## 1. 基礎環境與 Git 時光機
 
 ### 什麼是終端機？
@@ -53,11 +55,14 @@ git push
 
 CI 是 Continuous Integration，中文常叫「持續整合」。
 
-你可以把 CI 想成 GitHub 上的自動助教。你一 push，它就自動幫你跑：
+你可以把 CI 想成 GitHub 上的自動助教。你一 push，它就自動幫你跑（完整步驟見 `.github/workflows/ci.yaml`）：
 
 ```powershell
-flake8 app.py utils.py tests scripts --count --statistics
-pytest tests/ -v
+python -m pip install --require-hashes -r requirements-lock.txt
+python scripts/verify_secom_data.py
+flake8 experiments --count --statistics
+pytest tests/ -q
+python run_experiment.py --smoke-test --results-dir results/research_v3/ci_smoke
 ```
 
 `flake8` 像是檢查作文格式的助教，看程式有沒有明顯語法或風格問題。`pytest` 像是小考，確認重要功能沒有壞掉。
@@ -87,7 +92,7 @@ Feature 就是 AI 模型拿來判斷的線索。
 - 喉嚨痛程度
 - 睡眠時間
 
-在半導體資料裡，feature 可能是某個 sensor 的量測值。正式 research_v2 pipeline 從 590 個 raw anonymous sensor features 開始，再在每個 training split 內做 filtering、imputation、feature selection 與 scaling。
+在半導體資料裡，feature 可能是某個 sensor 的量測值。research_v2 pipeline（v3 也一樣）從 590 個 raw anonymous sensor features 開始，再在每個 training split 內做 filtering、imputation、feature selection 與 scaling。
 
 ### 為什麼 1567 筆資料裡只有 104 個 Fail？
 
@@ -159,7 +164,7 @@ feature_21 是否異常？
 
 一棵樹可能會看錯，就像一位同學可能猜錯題目。但如果請 120 位同學各自用不同角度判斷，最後投票，通常會比單一同學穩定。
 
-在正式 `research_v2` 結果中，預設 `100:5` 成本設定下的最低平均 test cost 組合是：
+在 `research_v2`（歷史 snapshot）結果中，預設 `100:5` 成本設定下的最低平均 test cost 組合是：
 
 ```text
 Random Forest + class_weight
@@ -243,6 +248,8 @@ Random Forest + class_weight
 
 這代表模型平均抓到約 79.0% 的 Fail，但 precision 只有約 10.9%，也就是會誤攔不少 Pass。這不是 bug，而是成本設定下的選擇；但這個成本設定只是研究假設，不是晶圓廠已核准的真實營運成本。
 
+> 重要限制：這個「最佳組合」是依 **test** 成本從 32 種組合中挑出來的，所以 Recall 0.790、Cost 1156.0 偏樂觀，不能當作模型的預期表現。research v3 改成只用 validation（或 inner CV）選模，就是為了修正這個問題。
+
 ### 什麼是 Fail Ranking？
 
 Fail Ranking 就是把 wafer 依照「模型覺得它像 Fail 的程度」排序。
@@ -292,27 +299,27 @@ conda run -n semiconductor_env python -m pytest tests -v
 再確認 lint：
 
 ```powershell
-conda run -n semiconductor_env python -m flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-conda run -n semiconductor_env python -m flake8 app.py utils.py tests scripts --count --statistics
+.venv\Scripts\python.exe -m flake8 experiments --count --select=E9,F63,F7,F82 --show-source --statistics
+.venv\Scripts\python.exe -m flake8 experiments --count --statistics
 ```
 
-展示完整實驗可重跑：
+展示完整實驗可重跑（輸出目錄已存在時，runner 會拒絕覆寫，所以要用 `--results-dir` 指到新目錄）：
 
 ```powershell
-conda run -n semiconductor_env python run_experiment.py
-conda run -n semiconductor_env python run_shap_analysis.py
+.venv\Scripts\python.exe run_temporal_experiment.py --results-dir results/research_v3/<new-dir>   # v3 primary，約 2 分鐘
+.venv\Scripts\python.exe run_research_v2.py --results-dir results/<new-dir>                       # v2 歷史 snapshot，約 20 分鐘
 ```
 
-如果時間不夠，不一定要現場重跑全量實驗，因為它會花幾分鐘。你可以直接展示已產出的檔案：
+如果時間不夠，不一定要現場重跑全量實驗。你可以直接展示已產出的檔案：
 
 ```text
+results/research_v3/temporal_formal/temporal_test_metrics.csv
+results/research_v3/temporal_formal/statistical_inference.csv
+results/research_v3/formal/statistical_inference.csv
 results/research_v2/best_model_summary.csv
-results/research_v2/experiment_results.csv
-results/research_v2/threshold_sweep.csv
-results/research_v2/cumulative_gain_curve_best.png
 results/research_v2/paper_results_summary.md
 docs/manuscript_draft.md
-docs/project_tutorial.md
+docs/project_report_zh.md
 ```
 
 啟動 Streamlit App：
@@ -334,7 +341,7 @@ streamlit run app.py
 3. 再說防洩漏：Train/Val/Test = 60/20/20，所有 preprocessing 只 fit train。
 4. 再說模型：比較 8 類模型、4 種不平衡策略、10 個 seeds。
 5. 再說成本：`Cost = 100 * FN + 5 * FP`，因為 Escape 比 Overkill 貴。
-6. 再說結果：預設成本下最低平均 test cost 是 Random Forest + class_weight，Recall 0.790，Cost 1156.0，Precision 0.109。
+6. 再說結果：v2 預設成本下最低平均 test cost 是 Random Forest + class_weight，Recall 0.790，Cost 1156.0，Precision 0.109；但這是依 test 成本挑出來的，偏樂觀。v3 時序驗證（primary）下，選到的程序沒有比完全不 review 便宜。
 7. 最後說限制：SECOM 很小、feature 匿名、沒有外部驗證；SHAP 目前不是正式 research_v2 結果，即使未來加入也不是因果根因。
 
 ### 如果教授問：為什麼模型仍會誤攔良品？

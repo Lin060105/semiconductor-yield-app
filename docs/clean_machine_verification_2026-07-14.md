@@ -32,6 +32,8 @@ git state 只能在使用者日後審核並 commit 後驗證。
 
 ### 1. 建立模擬 checkout
 
+> 註（2026-11-26）：以下是 2026-07-14 實際執行的命令紀錄，路徑是專案當時的位置 `D:\AutoML_Semiconductor_Yield_forCodex`（後來搬到 `D:i操作專題\` 底下）。紀錄保持原樣；重做時請把路徑換成目前的專案根目錄。
+
 ```powershell
 git -c safe.directory='D:/AutoML_Semiconductor_Yield_forCodex/.git' clone --no-hardlinks --no-checkout D:\AutoML_Semiconductor_Yield_forCodex $env:TEMP\secom-clean-checkout-20260714-b
 git -C $env:TEMP\secom-clean-checkout-20260714-b checkout --detach HEAD

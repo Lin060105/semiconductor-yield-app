@@ -75,3 +75,8 @@ G2 剩下的部分改用「可執行的測試」完成，比人工讀程式列�
 
 - `AGENTS.md`、`docs/project_tutorial.md` 引用 v2 的 recall 0.790、cost 1156.0 時加註：該組合是依 test 成本從 32 種組合中挑出的，數字偏樂觀，不可當作預期表現。
 - 上面第 4 點（v2 門檻格點下界）請逐 seed 查 v2 結果 CSV 的門檻欄位，把「10 個 seed 中有幾個選到 0.05」寫回本檔；只讀不改。
+
+#### T3 執行結果（2026-11-26，Opus 5.5）
+
+- 【確認】v2 門檻格點下界：`results/research_v2/experiment_results.csv` 中 `random_forest + class_weight` 的 10 個 seed，有 **5 個**選到 0.05（seed 7、13、42、123、202），另外 5 個選到 0.10；平均 0.075 與 `best_model_summary.csv` 一致。全部 320 次執行中有 153 次選到 0.05。格點由 `config_research_v2.yaml` 設為 0.05 到 0.95、間隔 0.05，所以約一半的執行碰到格點下界。第 4 點的【推測】因此成立。
+- 【確認】v2 的最佳組合由 `experiments/research_runner.py:339` 依 `cost_score_mean`（`experiment_results.csv` 的 test 指標）排序取得。已在 `AGENTS.md`、`docs/project_tutorial.md`、`docs/research_progress_report_zh.md`、`docs/reproducibility.md` 引用 v2 數字處加註。

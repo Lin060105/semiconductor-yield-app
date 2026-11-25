@@ -2,6 +2,8 @@
 
 本文件說明本專案目前應採用的正式研究流程，以及它和 legacy Streamlit demo 的差異。
 
+> 範圍說明：下方流程圖與「主要輸出」描述的是 research v2（repeated stratified holdout，入口 `run_research_v2.py`）。research v3 共用同一套 leakage-safe 前處理，但切分方式不同：primary 是依時間排序的 expanding window（`run_temporal_experiment.py`），secondary 是 random nested CV（`run_experiment.py`）；協定與輸出契約見 `docs/temporal_validation_research_v3.md`。
+
 ## 正式研究流程
 
 正式研究 pipeline 從 raw SECOM 檔案開始：
@@ -68,7 +70,7 @@ output/final_yield_prediction_model.pkl
 
 ## 維護原則
 
-- manuscript 與 reproducibility 文件應以 `results/research_v2/` 為正式結果來源。
+- manuscript 以 research v3 為正式結果來源：primary 是 `results/research_v3/temporal_formal/`，secondary 是 `results/research_v3/formal/`。`results/research_v2/` 只是歷史 snapshot，三者的數字不合併、不互相比較。
 - `data/secom_processed.csv` 可保留給 demo 或舊腳本，但不應作為正式研究 pipeline 的主要輸入。
-- SHAP 若要納入正式研究，需由 `run_shap_analysis.py` 重跑並將 artifact 寫入 `results/research_v2/`。
+- SHAP 目前不是正式結果。注意 `run_shap_analysis.py` 會直接寫入 `results/research_v2/`，與已凍結的精簡 snapshot 混在一起；在它支援輸出到新目錄之前不要執行。
 - 所有 preprocessing、resampling、threshold selection 的測試都應保護 leakage-safe 設計。

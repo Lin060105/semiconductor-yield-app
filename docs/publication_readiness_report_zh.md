@@ -218,7 +218,7 @@ Nested-CV secondary 的主要數字：
 ### Prompt A：Clean archival rerun
 
 ```text
-你正在維護 D:\AutoML_Semiconductor_Yield_forCodex。先完整閱讀 AGENTS.md。
+你正在維護本專案（在專案根目錄執行）。先完整閱讀 CLAUDE.md 與 HANDOFF.md。
 
 目標：為 research v3 建立 clean-tag archival rerun，不修改或刪除既有
 results/research_v3/formal/ 與 results/research_v3/temporal_formal/ 中任何檔案。

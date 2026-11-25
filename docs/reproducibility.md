@@ -15,11 +15,13 @@ The formal research target is:
 Leakage-safe, cost-sensitive fail ranking for highly imbalanced semiconductor yield prediction on the public SECOM dataset
 ```
 
-The formal output directory is:
+The research_v2 output directory is:
 
 ```text
 results/research_v2/
 ```
+
+The manuscript's formal results now come from research v3 (`results/research_v3/temporal_formal/` as primary and `results/research_v3/formal/` as secondary); research_v2 is kept as a historical snapshot.
 
 The Streamlit app is a demo that currently loads a legacy PyCaret artifact from `output/`. It is not the source of the manuscript results.
 
@@ -221,9 +223,12 @@ Expected high-level checks for the current full run:
 - `metric_ci_summary.csv` includes confidence intervals for the selected model and baseline models.
 - `paired_comparisons.csv` includes paired Wilcoxon comparisons against random forest and logistic regression no-resampling baselines.
 
-## Current Formal Result Snapshot
+## Research v2 Historical Snapshot
 
-From the existing `results/research_v2/` run:
+From the existing `results/research_v2/` run. The "best" configuration below was
+chosen by mean **test** cost across 32 model/strategy combinations, so its recall
+and cost are optimistically biased and are not an estimate of expected
+performance. Five of its ten seeds selected the lowest grid threshold (0.05).
 
 - Best default-cost configuration: `random_forest + class_weight`
 - Mean selected threshold: 0.075

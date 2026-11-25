@@ -14,7 +14,7 @@ The project is not production ready. The SECOM dataset is small, contains only 1
 
 ## What Is Included
 
-- A Streamlit demo app for batch pass/fail prediction, threshold tuning, fail ranking, and SHAP visualization.
+- A legacy Streamlit demo app (first-generation PyCaret model) for batch pass/fail prediction, threshold tuning, fail ranking, and SHAP visualization. The demo model is unrelated to the research results below.
 - A research v2 experiment pipeline that starts from raw SECOM files:
   - `data/secom_features.txt`
   - `data/secom_labels.txt`

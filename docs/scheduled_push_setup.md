@@ -1,5 +1,7 @@
 # 定期把本機專案推到 GitHub（自動挑選要新增的檔案）
 
+> **目前停用（2026-11-26 起）。** 研究期間不要執行這支腳本，也不要建立工作排程：它會用 `git add -u` 自動 commit 並 push 到公開 repo，可能把未驗證的變更公開。版本控制改為人工分批 commit，push 只在全部驗證通過後由使用者確認進行。以下內容只留作參考。
+
 本專案提供 `scripts/scheduled_push.ps1`，用來在「本機」定期把變更推到 GitHub。
 
 ## 行為規則（很重要）
@@ -41,8 +43,8 @@
 4. 「動作」→「新增」：
    - 程式/指令碼：`powershell.exe`
    - 新增引數（建議）：
-     - `-NoProfile -ExecutionPolicy Bypass -File "D:\AutoML_Semiconductor_Yield_forCodex\scripts\scheduled_push.ps1"`
-   - 起始位置（選填但建議）：`D:\AutoML_Semiconductor_Yield_forCodex`
+     - `-NoProfile -ExecutionPolicy Bypass -File "<專案根目錄>\scripts\scheduled_push.ps1"`
+   - 起始位置（選填但建議）：`<專案根目錄>`
 
 ## 常見調整
 
