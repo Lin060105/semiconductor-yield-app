@@ -21,10 +21,10 @@ Only author manuscripts, dataset-owner pages, publisher/DOI records, or an insti
 | Cost-sensitive learning | Zadrozny, Langford, and Abe, [ICDM 2003](https://doi.org/10.1109/ICDM.2003.1250950) | Established learning framework for unequal error costs. | This project exposes a threshold-level scenario cost and does not claim learned or fab-approved economics. |
 | Calibration | Zadrozny and Elkan, [KDD 2002](https://doi.org/10.1145/775047.775151); Niculescu-Mizil and Caruana, [ICML 2005](https://doi.org/10.1145/1102351.1102430) | Score-to-probability calibration; empirical comparison of sigmoid and isotonic correction. | Calibration is training-only and is evaluated against a training-prevalence comparator. |
 | Precision-recall evaluation | Saito and Rehmsmeier, [PLOS ONE 2015](https://doi.org/10.1371/journal.pone.0118432) | PR evaluation is more informative than ROC alone under class imbalance. | The manuscript distinguishes AP from trapezoidal PR-AUC and adds gain/lift. |
-| Leakage | Kapoor and Narayanan, [arXiv:2207.07048](https://arxiv.org/abs/2207.07048) | Leakage can make ML-based scientific claims overoptimistic. | Split-specific preprocessing, resampling, calibration, selection, and threshold fitting are explicit. |
+| Leakage | Kapoor and Narayanan, [Patterns 2023](https://doi.org/10.1016/j.patter.2023.100804) (preprint arXiv:2207.07048) | Leakage can make ML-based scientific claims overoptimistic. | Split-specific preprocessing, resampling, calibration, selection, and threshold fitting are explicit. |
 | Correlated CV inference | Nadeau and Bengio, [Machine Learning 2003](https://doi.org/10.1023/A:1024068626366) | Cross-validation comparisons need dependence-aware variance treatment. | Used only for the five paired outer-fold secondary comparison. |
 | Dependent bootstrap | Künsch, [Annals of Statistics 1989](https://doi.org/10.1214/aos/1176347265) | Moving blocks preserve local dependence when resampling ordered observations. | Used for temporal row-level paired inference with a pre-specified block length. |
-| Multiple testing | Holm, [Scandinavian Journal of Statistics 1979](https://doi.org/10.2307/4615733) | Sequentially rejective family-wise error control. | Applied to the pre-declared secondary endpoints within each protocol. |
+| Multiple testing | Holm, *Scandinavian Journal of Statistics* 6, 65-70 (1979) | Sequentially rejective family-wise error control. | Applied to the pre-declared secondary endpoints within each protocol. |
 
 ## Closest semiconductor and SECOM studies
 

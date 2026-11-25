@@ -38,7 +38,7 @@ Under severe imbalance, precision-recall analysis is more revealing than ROC ana
 
 ### 2.3 Leakage and inferential restraint
 
-Leakage can create overoptimistic scientific claims when preprocessing or model selection accesses held-out information ([Kapoor and Narayanan](https://arxiv.org/abs/2207.07048)). The present implementation fits all feature filters, imputation, feature selection, scaling, resampling, calibration, candidate selection, and thresholds within the appropriate training or validation boundary.
+Leakage can create overoptimistic scientific claims when preprocessing or model selection accesses held-out information ([Kapoor and Narayanan](https://doi.org/10.1016/j.patter.2023.100804)). The present implementation fits all feature filters, imputation, feature selection, scaling, resampling, calibration, candidate selection, and thresholds within the appropriate training or validation boundary.
 
 Correlated cross-validation results are not treated as independent replicates. The secondary nested-CV comparison uses the corrected resampled approach motivated by [Nadeau and Bengio](https://doi.org/10.1023/A:1024068626366). The chronological primary analysis uses a paired block bootstrap with circular wrap-around, following the dependence-preserving rationale of block resampling introduced by [Künsch](https://doi.org/10.1214/aos/1176347265). Secondary endpoints use Holm's step-down multiplicity correction ([Holm](https://doi.org/10.2307/4615733)).
 
@@ -287,19 +287,19 @@ The defensible conclusion is procedural: chronological validation, explicit sele
 ## References
 
 - Chen, C., Liaw, A., and Breiman, L. (2004). [Using Random Forest to Learn Imbalanced Data](https://statistics.berkeley.edu/tech-reports/666). UC Berkeley Statistics Technical Report 666.
-- Chawla, N. V., Bowyer, K. W., Hall, L. O., and Kegelmeyer, W. P. (2002). [SMOTE: Synthetic Minority Over-sampling Technique](https://www.jair.org/index.php/jair/article/view/10302). *Journal of Artificial Intelligence Research*, 16, 321-357.
+- Chawla, N. V., Bowyer, K. W., Hall, L. O., and Kegelmeyer, W. P. (2002). [SMOTE: Synthetic Minority Over-sampling Technique](https://doi.org/10.1613/jair.953). *Journal of Artificial Intelligence Research*, 16, 321-357.
 - Farrag, A., Ghali, M.-K., and Jin, Y. (2024). [Rare Class Prediction Model for Smart Industry in Semiconductor Manufacturing](https://arxiv.org/abs/2406.04533). arXiv:2406.04533.
 - He, H., Bai, Y., Garcia, E. A., and Li, S. (2008). [ADASYN: Adaptive Synthetic Sampling Approach for Imbalanced Learning](https://doi.org/10.1109/IJCNN.2008.4633969). IJCNN 2008, 1322-1328.
-- Holm, S. (1979). [A Simple Sequentially Rejective Multiple Test Procedure](https://doi.org/10.2307/4615733). *Scandinavian Journal of Statistics*, 6(2), 65-70.
-- Kapoor, S. and Narayanan, A. (2022). [Leakage and the Reproducibility Crisis in ML-based Science](https://arxiv.org/abs/2207.07048). arXiv:2207.07048.
+- Holm, S. (1979). A Simple Sequentially Rejective Multiple Test Procedure. *Scandinavian Journal of Statistics*, 6, 65-70.
+- Kapoor, S. and Narayanan, A. (2023). [Leakage and the Reproducibility Crisis in Machine-Learning-Based Science](https://doi.org/10.1016/j.patter.2023.100804). *Patterns*, 4(9), 100804. Preprint: arXiv:2207.07048.
 - Künsch, H. R. (1989). [The Jackknife and the Bootstrap for General Stationary Observations](https://doi.org/10.1214/aos/1176347265). *The Annals of Statistics*, 17(3), 1217-1241.
 - Liu, X.-Y., Wu, J., and Zhou, Z.-H. (2009). [Exploratory Undersampling for Class-Imbalance Learning](https://doi.org/10.1109/TSMCB.2008.2007853). *IEEE Transactions on Systems, Man, and Cybernetics, Part B*, 39(2), 539-550.
 - McCann, M. and Johnston, A. (2008). [SECOM Dataset](https://archive.ics.uci.edu/dataset/179/secom). UCI Machine Learning Repository. DOI: 10.24432/C54305.
-- Nadeau, C. and Bengio, Y. (2003). [Inference for the Generalization Error](https://doi.org/10.1023/A:1024068626366). *Machine Learning*, 52, 239-281.
+- Nadeau, C. and Bengio, Y. (2003). [Inference for the Generalization Error](https://doi.org/10.1023/A:1024068626366). *Machine Learning*, 52(3), 239-281.
 - Niculescu-Mizil, A. and Caruana, R. (2005). [Predicting Good Probabilities with Supervised Learning](https://doi.org/10.1145/1102351.1102430). ICML 2005, 625-632.
 - Saito, T. and Rehmsmeier, M. (2015). [The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets](https://doi.org/10.1371/journal.pone.0118432). *PLOS ONE*, 10(3), e0118432.
-- Turney, P. D. (1995/2002). [Data Engineering for the Analysis of Semiconductor Manufacturing Data](https://arxiv.org/abs/cs/0212040). IJCAI-95 Workshop author manuscript / arXiv:cs/0212040.
+- Turney, P. D. (1995). [Data Engineering for the Analysis of Semiconductor Manufacturing Data](https://arxiv.org/abs/cs/0212040). *Proceedings of the IJCAI-95 Workshop on Data Engineering for Inductive Learning*, Montreal, Quebec, 50-59. arXiv:cs/0212040.
 - Zadrozny, B. and Elkan, C. (2002). [Transforming Classifier Scores into Accurate Multiclass Probability Estimates](https://doi.org/10.1145/775047.775151). KDD 2002, 694-699.
 - Zadrozny, B., Langford, J., and Abe, N. (2003). [Cost-Sensitive Learning by Cost-Proportionate Example Weighting](https://doi.org/10.1109/ICDM.2003.1250950). ICDM 2003, 435-442.
-- Zhai, W., Shi, X., Wong, Y. D., Han, Q., and Chen, L. (2024). [Explainable AutoML with Adaptive Modeling for Yield Enhancement in Semiconductor Smart Manufacturing](https://arxiv.org/abs/2403.12381). arXiv:2403.12381.
-- Zhou, B., Jieming, P., Sivan, M., Thean, A. V.-Y., and Senthilnath, J. (2023). [Quantile Online Learning for Semiconductor Failure Analysis](https://doi.org/10.1109/ICASSP49357.2023.10097116). ICASSP 2023; author manuscript at arXiv:2303.07062.
+- Zhai, W., Shi, X., Wong, Y. D., Han, Q., and Chen, L. (2024). [Explainable AutoML (xAutoML) with Adaptive Modeling for Yield Enhancement in Semiconductor Smart Manufacturing](https://arxiv.org/abs/2403.12381). arXiv:2403.12381.
+- Zhou, B., Pan, J., Sivan, M., Thean, A. V.-Y., and Senthilnath, J. (2023). [Quantile Online Learning for Semiconductor Failure Analysis](https://doi.org/10.1109/ICASSP49357.2023.10097116). ICASSP 2023, 1-5; author manuscript at arXiv:2303.07062.
