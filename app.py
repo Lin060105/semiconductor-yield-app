@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -16,7 +15,7 @@ except Exception:  # pragma: no cover - optional runtime dependency
 
 st.set_page_config(
     page_title="Semiconductor Yield Prediction",
-    page_icon="🧊",
+    page_icon="Y",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -25,7 +24,7 @@ REPO_ROOT = Path(__file__).resolve().parent
 model_path = REPO_ROOT / "output" / "final_yield_prediction_model"
 feature_columns = load_feature_config()
 
-st.sidebar.header("🔧 Configuration")
+st.sidebar.header("Configuration")
 threshold = st.sidebar.slider(
     "Fail decision threshold",
     min_value=0.05,
@@ -35,40 +34,43 @@ threshold = st.sidebar.slider(
     help="Lower values catch more potential failures; higher values reduce overkill.",
 )
 
-with st.spinner("Loading AI Model and Resources..."):
+with st.spinner("Loading model and resources..."):
     pipeline = load_model_cached(model_path)
 
 if pipeline is None:
-    st.error("❌ Critical Error: model is unavailable. Run the training pipeline before using the app.")
+    st.error("Model artifact is unavailable. Run the training pipeline before using the app.")
     st.stop()
 
 if not feature_columns:
-    st.error("❌ Critical Error: feature configuration is unavailable. Run training to generate required_features.pkl.")
+    st.error("Feature configuration is unavailable. Run training to generate required_features.pkl.")
     st.stop()
 
-st.sidebar.success("Model Loaded Successfully")
+st.sidebar.success("Model loaded successfully")
 st.sidebar.caption(f"{len(feature_columns)} required features")
+st.sidebar.info(
+    "Demo model: PyCaret artifact in output/. Research v2 results use a separate raw-data, leakage-safe experiment pipeline."
+)
 model = getattr(pipeline, "_final_estimator", pipeline)
 
-st.title("🧊 AI Semiconductor Yield Prediction System")
+st.title("Semiconductor Yield Prediction System")
 
 col_desc, col_status = st.columns([3, 1])
 with col_desc:
     st.markdown("""
-    **Overview**: This application predicts wafer yield outcomes and analyzes failure root causes using SHAP values.
-    Upload your batch data to identify high-risk wafers immediately.
+    **Overview**: This demo predicts wafer yield outcomes and shows model interpretability signals using SHAP values.
+    Upload batch data to rank high-risk wafers for engineering review.
     """)
 with col_status:
-    st.success(f"✅ System Status: Online\n\nFail Threshold: {threshold:.2f}")
+    st.success(f"System status: Online\n\nFail threshold: {threshold:.2f}")
 
 st.markdown("---")
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "📂 Batch Prediction",
-    "📊 Statistics",
-    "⚠️ Fail Ranking",
-    "🔍 Root Cause (SHAP)",
-    "📉 Model Performance",
+    "Batch Prediction",
+    "Statistics",
+    "Fail Ranking",
+    "Interpretability (SHAP)",
+    "Model Performance",
 ])
 
 if "predictions" not in st.session_state:
@@ -92,10 +94,10 @@ with tab1:
         sample_path = REPO_ROOT / "data" / "secom_processed.csv"
         if sample_path.exists():
             df = pd.read_csv(sample_path).head(100)
-            st.info("ℹ️ Loaded sample data (first 100 rows).")
+            st.info("Loaded sample data (first 100 rows).")
     elif uploaded_file is not None:
         df = pd.read_csv(uploaded_file)
-        st.success("✅ File uploaded successfully.")
+        st.success("File uploaded successfully.")
 
     if df is not None:
         st.session_state["data"] = df
@@ -108,7 +110,7 @@ with tab1:
 
         with col_action:
             st.write("###")
-            if st.button("🚀 Run Prediction", type="primary", use_container_width=True):
+            if st.button("Run Prediction", type="primary", use_container_width=True):
                 with st.spinner("Processing wafers..."):
                     predictions = make_batch_prediction(pipeline, data=model_input, threshold=threshold)
                     predictions.insert(0, "wafer_index", df.index.to_list())
@@ -117,7 +119,7 @@ with tab1:
                     st.session_state["predictions"] = predictions
                     st.success("Analysis Complete!")
 
-        with st.expander("👁️ Preview Input Data"):
+        with st.expander("Preview Input Data"):
             st.dataframe(df.head())
 
         if st.session_state["predictions"] is not None:
@@ -125,7 +127,7 @@ with tab1:
             st.subheader("Downloads")
             csv_all = st.session_state["predictions"].to_csv(index=False).encode("utf-8-sig")
             st.download_button(
-                label="📥 Download Full Results (CSV)",
+                label="Download Full Results (CSV)",
                 data=csv_all,
                 file_name="full_predictions_result.csv",
                 mime="text/csv",
@@ -154,7 +156,7 @@ with tab2:
             ax.pie([pass_count, fail_count], labels=["Pass", "Fail"], autopct="%1.1f%%", colors=["#66b3ff", "#ff9999"])
             st.pyplot(fig)
     else:
-        st.warning("⚠️ Please run prediction in the 'Batch Prediction' tab first.")
+        st.warning("Please run prediction in the 'Batch Prediction' tab first.")
 
 with tab3:
     st.subheader("High-Risk Wafer Ranking")
@@ -169,14 +171,14 @@ with tab3:
 
             csv_fails = top_fails.to_csv(index=False).encode("utf-8-sig")
             st.download_button(
-                label="🚨 Download Top 20 High-Risk List (CSV)",
+                label="Download Top 20 High-Risk List (CSV)",
                 data=csv_fails,
                 file_name="high_risk_wafers.csv",
                 mime="text/csv",
                 type="primary",
             )
         else:
-            st.success("🎉 No failures predicted in this batch!")
+            st.success("No failures predicted in this batch.")
             st.divider()
             st.markdown("**Highest Fail Probability Among Predicted Pass Wafers:**")
             risky_pass = preds[preds["prediction_label_thresholded"] == 0].sort_values(
@@ -186,19 +188,19 @@ with tab3:
 
             csv_risky = risky_pass.to_csv(index=False).encode("utf-8-sig")
             st.download_button(
-                label="📥 Download Watch List (CSV)",
+                label="Download Watch List (CSV)",
                 data=csv_risky,
                 file_name="risky_pass_wafers.csv",
                 mime="text/csv",
             )
     else:
-        st.warning("⚠️ Please run prediction first.")
+        st.warning("Please run prediction first.")
 
 with tab4:
     st.subheader("Model Interpretability")
 
     st.markdown("### 1. Global Feature Importance")
-    st.caption("Visualizes which sensor readings contribute most to yield failures across the entire dataset.")
+    st.caption("Shows sensor dimensions most associated with the model's risk estimates. SHAP is not causal proof.")
 
     shap_img_path = REPO_ROOT / "reports" / "SHAP Summary.png"
     if shap_img_path.exists():
@@ -208,7 +210,7 @@ with tab4:
 
     st.divider()
     st.markdown("### 2. Local Waterfall Analysis")
-    st.caption("Deep dive into a specific wafer to understand why the model predicted it as Fail/Pass.")
+    st.caption("Shows diagnostic candidate signals for one wafer-level prediction.")
 
     if shap is None:
         st.warning("SHAP is not installed in this environment.")
@@ -255,11 +257,13 @@ with tab4:
             except Exception as e:
                 st.error(f"Error generating SHAP plot: {e}")
     else:
-        st.warning("⚠️ Please load data first in the 'Batch Prediction' tab.")
+        st.warning("Please load data first in the 'Batch Prediction' tab.")
 
 with tab5:
     st.subheader("Validation Metrics")
-    st.markdown("Detailed proof of model reliability.")
+    st.markdown(
+        "Legacy demo-model artifacts are shown below. The research v2 pipeline and manuscript results are generated separately from raw SECOM data."
+    )
 
     report_imgs = {
         "Confusion Matrix": REPO_ROOT / "reports" / "Confusion Matrix.png",

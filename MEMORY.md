@@ -1,0 +1,63 @@
+# MEMORY.md
+
+長期專案背景。現況與待辦在 `HANDOFF.md`，規則在 `CLAUDE.md`，這裡不重複。
+
+## 沿革
+
+- 2026-01～02：第一代，Gemini 2.5 Pro 製作，位於 `..\AutoML_Semiconductor_Yield`，已推到 `github.com/Lin060105/semiconductor-yield-app`。PyCaret + Streamlit 展示取向。
+- 2026-05～07：第二代，Codex 製作，位於 `..\AutoML_Semiconductor_Yield_forCodex`。先修 demo（05-22 commit `0f5af2c`），再建立 research v2（06-29）與 research v3（07-13～14）。v2、v3 都沒有 commit。
+- 2026-11-13：Claude 完成兩代的閱讀與檢查，建立本資料夾與交接文件。尚未開始製作。
+- 選題與所有技術判斷都是 AI 做的，沒有老師或課程的書面要求；使用者 Lin 記得的目標是「國科會大專生計畫、碩士論文、期刊的程度」。
+
+## 重要決策與原因
+
+- **研究定位從「高分模型」改成「防洩漏的評估流程」**：第一代的高分來自對整份資料先填補再切分，加上以 accuracy 判斷好壞；在 6.6% fail 的資料上沒有意義。
+- **temporal 為 primary、nested CV 為 secondary**：隨機切分會把未來資料混進訓練，時序切分才接近實際使用情境。這個決定是在跑正式結果前寫進 config 的，不能事後對調。
+- **成本與 review 上限是情境假設**（escape 100、review 2、overkill 5、上限 20%），不是晶圓廠實際數字。
+- **Python 固定 3.9**：PyCaret 3.0 與 scikit-learn 1.2.2 的相容範圍；研究環境沿用以維持同一套 lock。
+- **raw 資料檔保留官方 CRLF**：早期 `.gitattributes` 把 `.txt` 轉成 LF，導致 SHA-256 改變；後來對兩個 raw 檔設 `-text`，metadata 同時接受官方 CRLF 與歷史 LF 兩組 hash。
+- **Claude 的製作放在獨立的 `_forClaude` 資料夾**（Lin 於 2026-11-13 指定），前兩代資料夾保持唯讀。
+
+- **定位採用「誠實的負面結果 benchmark」**（2026-11-13，Lin 交由 Claude 決定）：現有證據只撐得住這個說法；不換題、不改 primary endpoint。
+- **沒有外部繳交對象與期限**（Lin，2026-11-13）：成果是給 Lin 自己內化後再決定是否投稿，所以可讀性與可查證性優先於趕進度。
+- **第一代的捏造內容留在 git 歷史即可**（Lin，2026-11-13），不下架、不改寫歷史。
+- **Lin 允許 commit 與 push**（2026-11-13）。
+
+## 已知問題的成因
+
+- temporal 結果差：每個 validation 窗只有 6–18 個 fail，threshold 幾乎是在噪音上選的；前 600 筆的 fail 率 10.5%，之後的窗只有 2.4%–9%，盛行率與特徵分布都在漂移。
+- 兩次正式執行都是 `git_dirty=true`：Codex 當時被限制不能 commit。
+- 文件裡的絕對路徑是 `D:\AutoML_Semiconductor_Yield_forCodex`：資料夾後來被搬進 `D:\ai操作專題\`。
+- `run_experiment.py` 與 `config.yaml` 在 v2 時期是 v2 的入口與設定，v3 時被改成 nested CV 專用，v2 另外改名為 `run_research_v2.py` 與 `config_research_v2.yaml`；部分文件沒跟著改。
+- 第一代的 `step1.py` 把模型比較數字寫死後畫圖，當時真實的 PyCaret 結果 recall 是 0。
+
+## 外部資源
+
+- 資料集：UCI SECOM，dataset ID 179，DOI 10.24432/C54305，授權 CC BY 4.0（專案的 MIT 授權不涵蓋資料）。
+- 公開 repo：`https://github.com/Lin060105/semiconductor-yield-app`（目前內容推測仍是第一代）。
+- Python 3.9 來源環境：`D:\anaconda3\envs\semiconductor_env`。
+
+## 更新紀錄
+
+- 2026-11-13：建立本檔。
+- 2026-11-17：Fable 5.2 完成第一批文件（模擬審稿、稿件修訂、探索性分析計畫、中文報告初稿）。
+
+## 2026-11-17 新增的決策與原因
+
+- **模型分工**：需要統計與方法判斷的工作給 Fable 5.2，步驟明確、可用執行驗證的工作給 Opus 5.5（Lin 要求分類並先做 Fable 的部分）。
+- **探索性分析的規格在執行前寫定**（`docs/exploratory_analysis_plan.md`）：設計者已看過全部正式結果，所以這些分析不是盲測；用事前規則限制事後挑選的空間。
+- **固定模型的選法**：不依 test 表現挑，而是取設定檔中早已存在的預設（nested 的 primary baseline 與 RF 預設超參數）。
+- **不把 temporal 與 nested 的落差歸因於時間順序**：兩個協定同時差了成本、上限、比較對象、候選數；要談時間的影響必須靠「只打亂順序」的對照（E3）。
+- **時序 Brier 劣勢的主因是選模規則不看校準**，不是漂移本身；稿件已改寫。
+- **正式結果已做過獨立重算**（`scripts/independent_recompute_v3.py`，不共用 `experiments/` 的程式）：數字可信，問題不在計算錯誤。
+- **剩餘的防洩漏稽核改用測試而不是人工讀碼**（`docs/independent_audit_zh.md` 的 A1–A5）：起因是發現一個既有測試名稱寫著防洩漏、實際只測了可重現性；光看測試名稱與「53 passed」不能當作沒有洩漏的證據。
+- **v2 的最佳模型數字是依 test 表現挑出來的**，只能當歷史紀錄，不能當預期表現。
+- **同時間戳的列（14 組、29 列）會讓 block bootstrap 的結果在小數第 5 位不固定**：排序沒有指定次要鍵。修正後的結果寫新目錄，不回改正式結果。
+
+## 2026-11-26 T1（Opus 5.5）
+
+- 副本以「不覆蓋既有檔」方式由 `CODEX` 複製（1,041 檔；跳過 Fable 已放的 6 檔；排除 venv、快取、catboost_info、notebook checkpoint、3 個 logs.log）。兩輪驗證：逐檔 SHA-256、`diff -rq`、兩個 formal manifest（14／10 檔）全部吻合；`CODEX` 沒有任何檔案被改動。
+- `.venv` 由 `D:\anaconda3\envs\semiconductor_env`（CPython 3.9.25，Q9 確認存在）建立，hashed lock 安裝成功、`pip check` 無衝突。
+- 基準：verify_secom_data 通過、pytest 53 passed、flake8 0、兩個 validator 通過（file_count 14／10，`git_dirty=true`）、temporal smoke（`results/research_v3/claude_smoke_01`，約 90 秒）通過；`independent_recompute_v3.py` 在 3.9 下結果與 Fable 在 3.14 下相同（唯一差異仍是 log loss 上界 1.2e-5）。
+- **git status 的兩個非直覺現象**：(1) 被排除的 logs.log、notebook checkpoint、`scripts/catboost_info/` 其實是第一代追蹤的產物，所以在副本顯示為 `D`；(2) 兩個 raw 檔顯示 `M` 只是換行差異（HEAD 存的是舊 `.gitattributes` 轉成的 LF，工作樹是官方 CRLF 且已設 `-text`）；`CODEX` 沒顯示是因為 index 的 stat 快取。T2 會把這兩類變更正式 commit。
+- 機器上沒有任何 scheduled push 的 Windows 工作排程。

@@ -1,67 +1,74 @@
-# 🏭 半導體良率預測 - 資料處理與建模流程
+# 資料流程與研究 Pipeline
 
-本文件詳細說明專案的資料流向 (Data Pipeline)，從原始 SECOM 數據集到最終的模型部署。
+本文件說明本專案目前應採用的正式研究流程，以及它和 legacy Streamlit demo 的差異。
 
-## 🛠️ 數據處理流程圖 (Pipeline Visualization)
+## 正式研究流程
 
-```mermaid
-graph TD
-    %% 定義樣式
-    classDef storage fill:#f9f,stroke:#333,stroke-width:2px;
-    classDef process fill:#e1f5fe,stroke:#0277bd,stroke-width:2px;
-    classDef model fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
-    classDef output fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+正式研究 pipeline 從 raw SECOM 檔案開始：
 
-    %% 節點定義
-    RawData[("📂 原始數據 (SECOM)")]:::storage
-    Cleaning["🧹 資料清洗\n(去除常數特徵, 填補遺失值)"]:::process
-    FeatureEng["⚙️ 特徵工程\n(相關性過濾, 降維)"]:::process
-    ProcessedData[("💾 處理後數據\n(secom_processed.csv)")]:::storage
-    
-    subgraph PyCaret Training [PyCaret 自動化訓練環境]
-        Setup["⚖️ 環境設定 (Setup)\n(SMOTE 不平衡處理, 正規化)"]:::process
-        Compare["🏎️ 模型競賽\n(RF, XGBoost, LightGBM, CatBoost)"]:::model
-        BestModel["🏆 依 Recall/PR-AUC 選定模型"]:::model
-        Tuning["🔧 Threshold 調整與機率校準"]:::model
-    end
-
-    Eval["📊 模型評估\n(AUC, Recall, Confusion Matrix)"]:::output
-    Explain["🧠 模型解釋\n(SHAP Values Analysis)"]:::output
-    Deployment["🚀 Streamlit App 部署"]:::output
-
-    %% 連線與流程
-    RawData --> Cleaning
-    Cleaning --> FeatureEng
-    FeatureEng --> ProcessedData
-    ProcessedData --> Setup
-    Setup --> Compare
-    Compare --> BestModel
-    BestModel --> Tuning
-    Tuning --> Eval
-    Eval --> Explain
-    BestModel --> Deployment
-
+```text
+data/secom_features.txt
+data/secom_labels.txt
 ```
 
-## 📝 詳細步驟說明
+流程重點是先切分資料，再 fit preprocessing，以避免資料洩漏。
 
-### 1. 資料前處理 (Data Preprocessing)
-* **來源**：UCI SECOM Dataset (1567 筆樣本, 591 個感測器特徵)。
-* **清洗**：
-    * 剔除缺失值超過 50% 的欄位。
-    * 移除單一數值（變異數為 0）的無效特徵。
-    * 使用中位數 (Median) 填補剩餘缺失值。
-* **輸出**：生成 `secom_processed.csv`，保留約 400+ 個有效特徵。
+```mermaid
+flowchart TD
+    A["Raw SECOM feature file\n590 anonymous sensor columns"] --> B["Raw label file\npass/fail label and timestamp"]
+    B --> C["Load and align samples"]
+    C --> D["Convert labels\nPass = 0, Fail = 1"]
+    D --> E["Stratified split per seed\n60% train / 20% validation / 20% test"]
+    E --> F["Fit preprocessing on train only\nall-null filter, zero-variance filter, median imputation, feature selection, scaling"]
+    F --> G["Transform validation and test\nusing train-fitted objects"]
+    G --> H["Train-only imbalance handling\nno resampling, SMOTE, ADASYN, class weighting"]
+    H --> I["Fit benchmark models"]
+    I --> J["Select threshold on validation only\nCost = 100 * FN + 5 * FP"]
+    J --> K["Report held-out test metrics\nrecall, FNR, PR-AUC, ROC-AUC, cost, ranking, calibration"]
+    K --> L["Write results/research_v2 artifacts"]
+```
 
-### 2. 模型訓練 (Model Training)
-使用 **PyCaret** 框架進行自動化機器學習：
-* **不平衡處理**：由於良率異常 (Fail) 樣本極少 (~6%)，訓練過程使用 **SMOTE** 進行過採樣。
-* **模型比較**：針對 Recall (召回率)、PR-AUC 與業務成本進行優化，比較 Random Forest、XGBoost、LightGBM 與 CatBoost。
-* **決策閾值**：模型輸出機率後，透過 App 的 Fail threshold 調整漏抓壞品與過度攔截之間的取捨。
-* **最終選擇**：以最新 `reports/model_comparison.csv` 與 holdout 指標為準，不在文件中硬寫單一模型為最佳。
+## 主要輸出
 
+正式輸出位於：
 
-### 3. 可解釋性分析 (Explainability)
-為了讓工程師理解預測依據，整合了 **SHAP (SHapley Additive exPlanations)**：
-* 計算每個感測器對良率判定的貢獻度。
-* 生成 Summary Plot 以視覺化特徵重要性。
+```text
+results/research_v2/
+```
+
+重要檔案包含：
+
+- `dataset_summary.csv`
+- `dataset_splits.csv`
+- `experiment_results.csv`
+- `best_model_summary.csv`
+- `metric_ci_summary.csv`
+- `paired_comparisons.csv`
+- `ablation_results.csv`
+- `cost_sensitivity.csv`
+- `calibration_summary.csv`
+- `threshold_sweep.csv`
+- `cumulative_gain_curves.csv`
+
+## Legacy Demo 流程
+
+Streamlit app 位於：
+
+```text
+app.py
+```
+
+它目前載入：
+
+```text
+output/final_yield_prediction_model.pkl
+```
+
+這是 legacy PyCaret demo artifact，不等於 research_v2 最佳模型。`reports/` 內的圖表也多屬於舊 demo/report 流程，不應和 `results/research_v2/` 的正式研究結果混用。
+
+## 維護原則
+
+- manuscript 與 reproducibility 文件應以 `results/research_v2/` 為正式結果來源。
+- `data/secom_processed.csv` 可保留給 demo 或舊腳本，但不應作為正式研究 pipeline 的主要輸入。
+- SHAP 若要納入正式研究，需由 `run_shap_analysis.py` 重跑並將 artifact 寫入 `results/research_v2/`。
+- 所有 preprocessing、resampling、threshold selection 的測試都應保護 leakage-safe 設計。
