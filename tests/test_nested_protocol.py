@@ -3,8 +3,11 @@ import copy
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.linear_model import LogisticRegression
 
+from experiments.data_pipeline import LeakageSafePreprocessor
 from experiments.nested_protocol import (
+    ScoreCalibrator,
     build_candidates,
     choose_threshold,
     evaluate_outer_fold,
@@ -246,3 +249,120 @@ def test_nested_inference_is_paired_corrected_and_secondary_is_holm_adjusted():
     assert inference[0]["multiplicity_method"] == "none_single_primary"
     assert inference[1]["multiplicity_method"] == "holm"
     assert inference[0]["dependence_correction"] > 1 / inference[0]["n_pairs"]
+
+
+def _record_preprocessor_fits(monkeypatch):
+    """Record the parameters learned by every LeakageSafePreprocessor fit."""
+    fits = []
+    original_fit_transform = LeakageSafePreprocessor.fit_transform
+
+    def recording_fit_transform(self, X, y):
+        result = original_fit_transform(self, X, y)
+        fits.append(
+            {
+                "rows": len(X),
+                "removed_all_null": list(self.removed_all_null_columns_),
+                "removed_zero_variance": list(self.removed_zero_variance_columns_),
+                "imputer_statistics": self.imputer.statistics_.copy(),
+                "selected_features": list(self.feature_names_),
+                "scaler_mean": self.scaler.mean_.copy(),
+                "scaler_scale": self.scaler.scale_.copy(),
+            }
+        )
+        return result
+
+    monkeypatch.setattr(LeakageSafePreprocessor, "fit_transform", recording_fit_transform)
+    return fits
+
+
+def test_outer_test_feature_changes_cannot_change_locked_selection(monkeypatch):
+    """A2: changing only outer-test features leaves selection and fitted preprocessing unchanged."""
+    config = nested_test_config()
+    X, y = synthetic_dataset()
+    train_indices, test_indices = make_outer_splits(config, X, y)[0]
+    candidates = build_candidates(config)
+
+    changed_X = X.copy()
+    changed_X.iloc[test_indices] = changed_X.iloc[test_indices] + 1000.0
+    changed_X.iloc[test_indices[:5], changed_X.columns.get_loc("noise_1")] = np.nan
+    pd.testing.assert_frame_equal(changed_X.iloc[train_indices], X.iloc[train_indices])
+
+    fits = _record_preprocessor_fits(monkeypatch)
+    original = evaluate_outer_fold(
+        config, X, y, train_indices, test_indices, outer_fold=0, candidates=candidates
+    )
+    original_fits = list(fits)
+    fits.clear()
+    changed = evaluate_outer_fold(
+        config, changed_X, y, train_indices, test_indices, outer_fold=0, candidates=candidates
+    )
+    changed_fits = list(fits)
+
+    selection_columns = [
+        "evaluation_role",
+        "model_name",
+        "imbalance_strategy",
+        "feature_selection_k",
+        "hyperparameters",
+        "calibration",
+        "selected_threshold",
+    ]
+    pd.testing.assert_frame_equal(
+        pd.DataFrame(original["selections"])[selection_columns],
+        pd.DataFrame(changed["selections"])[selection_columns],
+    )
+    pd.testing.assert_frame_equal(
+        pd.DataFrame(original["inner_trace"]),
+        pd.DataFrame(changed["inner_trace"]),
+    )
+    assert len(original_fits) == len(changed_fits) > 0
+    for before, after in zip(original_fits, changed_fits):
+        assert before["rows"] == after["rows"]
+        assert before["removed_all_null"] == after["removed_all_null"]
+        assert before["removed_zero_variance"] == after["removed_zero_variance"]
+        assert before["selected_features"] == after["selected_features"]
+        for key in ["imputer_statistics", "scaler_mean", "scaler_scale"]:
+            np.testing.assert_array_equal(before[key], after[key])
+    # No preprocessing fit saw more rows than the outer training set.
+    assert max(fit["rows"] for fit in original_fits) == len(train_indices)
+    # The shifted test features did reach the scoring step.
+    original_scores = [row["fail_score"] for row in original["predictions"]]
+    changed_scores = [row["fail_score"] for row in changed["predictions"]]
+    assert original_scores != changed_scores
+
+
+def _narrow_calibration_scores():
+    """Raw scores in a narrow band, like the window-1 random forest in the formal run."""
+    rng = np.random.default_rng(12)
+    scores = rng.uniform(0.05, 0.13, size=400)
+    y = (rng.uniform(size=400) < (scores - 0.04) * 2.0).astype(int)
+    return scores, y
+
+
+def test_sigmoid_calibrator_is_unchanged_l2_logistic_regression():
+    """E2 test 1: "sigmoid" still equals the original default-L2 logistic fit exactly."""
+    scores, y = _narrow_calibration_scores()
+    reference = LogisticRegression(solver="lbfgs", random_state=0).fit(scores.reshape(-1, 1), y)
+
+    calibrator = ScoreCalibrator("sigmoid").fit(scores, y)
+
+    np.testing.assert_array_equal(calibrator.model.coef_, reference.coef_)
+    np.testing.assert_array_equal(calibrator.model.intercept_, reference.intercept_)
+    np.testing.assert_array_equal(
+        calibrator.transform(scores),
+        reference.predict_proba(scores.reshape(-1, 1))[:, 1],
+    )
+
+
+def test_unpenalized_platt_calibrator_fits_without_shrinking_the_slope():
+    """E2 test 2: platt_unpenalized fits, stays in [0, 1], and is not shrunk relative to sigmoid."""
+    scores, y = _narrow_calibration_scores()
+
+    sigmoid = ScoreCalibrator("sigmoid").fit(scores, y)
+    unpenalized = ScoreCalibrator("platt_unpenalized").fit(scores, y)
+    calibrated = unpenalized.transform(scores)
+
+    assert unpenalized.model.penalty is None
+    assert np.all((calibrated >= 0.0) & (calibrated <= 1.0))
+    assert abs(unpenalized.model.coef_[0, 0]) >= abs(sigmoid.model.coef_[0, 0])
+    assert np.ptp(calibrated) > np.ptp(sigmoid.transform(scores))

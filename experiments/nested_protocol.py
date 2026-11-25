@@ -88,6 +88,13 @@ class ScoreCalibrator:
         if self.method == "sigmoid":
             self.model = LogisticRegression(solver="lbfgs", random_state=0)
             self.model.fit(scores.reshape(-1, 1), y)
+        elif self.method == "platt_unpenalized":
+            # Exploratory option (docs/exploratory_analysis_plan.md, E2). "sigmoid"
+            # above keeps scikit-learn's default L2 penalty (C=1.0), which shrinks
+            # the slope when raw scores span a narrow range; this variant removes
+            # the penalty and leaves everything else the same.
+            self.model = LogisticRegression(penalty=None, solver="lbfgs")
+            self.model.fit(scores.reshape(-1, 1), y)
         elif self.method == "isotonic":
             self.model = IsotonicRegression(out_of_bounds="clip")
             self.model.fit(scores, y)
@@ -97,7 +104,7 @@ class ScoreCalibrator:
 
     def transform(self, scores):
         scores = np.asarray(scores, dtype=float)
-        if self.method == "sigmoid":
+        if self.method in {"sigmoid", "platt_unpenalized"}:
             return self.model.predict_proba(scores.reshape(-1, 1))[:, 1]
         return np.asarray(self.model.predict(scores), dtype=float)
 

@@ -41,3 +41,9 @@ protocols:
       sensitivity_analysis.csv: [window_id, assumed_prevalence, cost_scenario]
       aggregate_metrics.csv: [protocol, metric, mean, n]
       statistical_inference.csv: [protocol, metric, endpoint_role, inference_method]
+  # Post hoc exploratory analysis E4 (docs/exploratory_analysis_plan.md):
+  # re-runs the temporal primary inference on the frozen temporal_formal
+  # predictions with different bootstrap block lengths. No model is trained.
+  exploratory_block_length_sensitivity:
+    files:
+      block_length_sensitivity.csv: [block_length, metric, endpoint_role, effect_estimate, ci_lower, ci_upper, raw_p_value]

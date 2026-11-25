@@ -1,20 +1,25 @@
+import copy
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from experiments.data_pipeline import load_raw_secom_dataset
+import experiments.temporal_protocol as temporal_protocol
+from experiments.data_pipeline import LeakageSafePreprocessor, load_raw_secom_dataset
 from experiments.operational_metrics import (
     action_outcome_utility,
     joint_sensitivity_rows,
     select_operational_threshold,
     top_fraction_metrics,
 )
+from experiments.statistical_inference import moving_block_paired_inference
 from experiments.temporal_drift import feature_drift_rows, summarize_feature_drift
 from experiments.temporal_protocol import (
     _results_dir,
+    evaluate_temporal_window,
     fit_temporal_candidate,
     make_temporal_windows,
-    select_window_procedure,
+    placebo_shuffle_rows,
     temporal_statistical_inference_rows,
 )
 from experiments.nested_protocol import build_candidates
@@ -86,6 +91,19 @@ def temporal_test_config():
         },
         "outputs": {"results_dir": "results/research_v3/test-temporal"},
     }
+
+
+def window_test_config():
+    """Temporal test config plus the sensitivity block that full window evaluation needs."""
+    config = temporal_test_config()
+    config["sensitivity"] = {
+        "prevalences": [0.1],
+        "review_capacities": [0.0, 0.2],
+        "cost_scenarios": [
+            {"name": "default", "escape_cost": 20, "review_cost": 2, "overkill_cost": 3}
+        ],
+    }
+    return config
 
 
 def synthetic_temporal_data():
@@ -220,33 +238,95 @@ def test_temporal_calibration_uses_training_only_inner_oof_predictions():
     assert "timestamp" not in fitted.preprocessor.feature_names_
 
 
+def _alter_test_segment(X, y, test_indices):
+    """Flip every test label and shift every test feature by +1000."""
+    changed_X = X.copy()
+    changed_X.iloc[test_indices] = changed_X.iloc[test_indices] + 1000.0
+    changed_y = y.copy()
+    changed_y.iloc[test_indices] = 1 - changed_y.iloc[test_indices]
+    return changed_X, changed_y
+
+
+def _assert_locked_selection_ignores_test_segment(X, y, timestamps, source_row_ids):
+    config = window_test_config()
+    window = make_temporal_windows(timestamps, config["temporal_split"])[0]
+    test = window.test_indices
+    changed_X, changed_y = _alter_test_segment(X, y, test)
+
+    # The altered inputs really differ on the test segment and only there.
+    assert not changed_y.iloc[test].equals(y.iloc[test])
+    assert changed_y.drop(index=test).equals(y.drop(index=test))
+    pd.testing.assert_frame_equal(changed_X.drop(index=test), X.drop(index=test))
+
+    original = evaluate_temporal_window(config, X, y, timestamps, source_row_ids, window)
+    changed = evaluate_temporal_window(config, changed_X, changed_y, timestamps, source_row_ids, window)
+
+    pd.testing.assert_frame_equal(
+        pd.DataFrame(original["selection_rows"]),
+        pd.DataFrame(changed["selection_rows"]),
+    )
+    assert original["test_metrics"]["selected_threshold"] == changed["test_metrics"]["selected_threshold"]
+    assert original["test_metrics"]["candidate_id"] == changed["test_metrics"]["candidate_id"]
+    # Only the test-segment results may change.
+    assert original["test_metrics"]["test_fails"] != changed["test_metrics"]["test_fails"]
+
+
 def test_future_test_labels_cannot_change_locked_temporal_selection():
-    config = temporal_test_config()
+    """A1: altering the future test segment must not change the locked selection.
+
+    An earlier version of this test built a changed label vector but never passed
+    it to any function, so it only checked reproducibility. This version runs the
+    whole window evaluation twice; the second run flips every test label and
+    shifts every test feature, so a leak through labels or features would show.
+    """
     X, y, timestamps = synthetic_temporal_data()
+    source_row_ids = pd.Series(np.arange(len(y)), name="source_row_id")
 
-    original = select_window_procedure(
-        config,
-        X.iloc[:60],
-        y.iloc[:60],
-        timestamps.iloc[:60],
-        X.iloc[60:80],
-        y.iloc[60:80],
-        window_id=0,
-    )
-    changed_future_y = 1 - y.iloc[80:100]
-    changed = select_window_procedure(
-        config,
-        X.iloc[:60],
-        y.iloc[:60],
-        timestamps.iloc[:60],
-        X.iloc[60:80],
-        y.iloc[60:80],
-        window_id=0,
-    )
+    _assert_locked_selection_ignores_test_segment(X, y, timestamps, source_row_ids)
 
-    assert changed_future_y.sum() != y.iloc[80:100].sum()
-    assert original[0].candidate_id == changed[0].candidate_id
-    assert original[3][0]["validation_threshold"] == changed[3][0]["validation_threshold"]
+
+def test_window_preprocessing_is_fit_on_training_rows_only(monkeypatch):
+    """A3 (temporal): later segments, even when altered, never reach a preprocessing fit."""
+    config = window_test_config()
+    X, y, timestamps = synthetic_temporal_data()
+    source_row_ids = pd.Series(np.arange(len(y)), name="source_row_id")
+    window = make_temporal_windows(timestamps, config["temporal_split"])[0]
+    later = np.concatenate([window.validation_indices, window.test_indices])
+    changed_X = X.copy()
+    changed_X.iloc[later] = changed_X.iloc[later] * 50.0 + 1000.0
+
+    fits = []
+    original_fit_transform = LeakageSafePreprocessor.fit_transform
+
+    def recording_fit_transform(self, X_fit, y_fit):
+        result = original_fit_transform(self, X_fit, y_fit)
+        fits.append(
+            (
+                list(X_fit.index),
+                self.imputer.statistics_.copy(),
+                self.scaler.mean_.copy(),
+                self.scaler.scale_.copy(),
+                list(self.feature_names_),
+            )
+        )
+        return result
+
+    monkeypatch.setattr(LeakageSafePreprocessor, "fit_transform", recording_fit_transform)
+    evaluate_temporal_window(config, X, y, timestamps, source_row_ids, window)
+    original_fits = list(fits)
+    fits.clear()
+    evaluate_temporal_window(config, changed_X, y, timestamps, source_row_ids, window)
+    changed_fits = list(fits)
+
+    # fit_candidate resets the index, so fit rows are positions inside the train segment.
+    train_positions = set(range(len(window.train_indices)))
+    assert len(original_fits) == len(changed_fits) > 0
+    for before, after in zip(original_fits, changed_fits):
+        assert set(before[0]).issubset(train_positions)
+        assert before[0] == after[0]
+        for left, right in zip(before[1:4], after[1:4]):
+            np.testing.assert_array_equal(left, right)
+        assert before[4] == after[4]
 
 
 def test_feature_and_missingness_drift_are_reported_per_feature_and_aggregated():
@@ -317,3 +397,144 @@ def test_temporal_inference_collapses_duplicate_rows_and_holm_adjusts_secondary(
     assert rows[0]["duplicate_test_evaluations_collapsed"] == 1
     assert rows[0]["multiplicity_method"] == "none_single_primary"
     assert all(row["multiplicity_method"] == "holm" for row in rows[1:])
+
+
+def _tied_prediction_rows():
+    """Prediction rows where every timestamp is shared by two rows out of id order."""
+    rng = np.random.default_rng(3)
+    n_rows = 40
+    source_row_ids = rng.permutation(n_rows)
+    rows = []
+    for position, row_id in enumerate(source_row_ids):
+        score = float(rng.uniform(0.01, 0.99))
+        rows.append(
+            {
+                "source_row_id": int(row_id),
+                "timestamp": (pd.Timestamp("2026-01-01") + pd.Timedelta(hours=position // 2)).isoformat(),
+                "window_id": 0,
+                "y_true": int(rng.uniform() < 0.3),
+                "y_pred": int(score >= 0.5),
+                "fail_score": score,
+                "prevalence_baseline_probability": 0.25,
+            }
+        )
+    return rows
+
+
+def test_temporal_inference_orders_timestamp_ties_by_source_row_id():
+    """A4: input row order must not matter, and ties are ordered by source_row_id."""
+    config = temporal_test_config()
+    rows = _tied_prediction_rows()
+    shuffled = [rows[index] for index in np.random.default_rng(8).permutation(len(rows))]
+
+    result = pd.DataFrame(temporal_statistical_inference_rows(config, rows))
+    result_shuffled = pd.DataFrame(temporal_statistical_inference_rows(config, shuffled))
+    pd.testing.assert_frame_equal(result, result_shuffled, check_exact=True)
+
+    # Recompute the primary endpoint in the documented order: timestamp, then source_row_id.
+    costs = config["selection"]["utility"]
+    frame = pd.DataFrame(rows).sort_values(["timestamp", "source_row_id"], kind="mergesort")
+    y_true = frame["y_true"].to_numpy()
+    y_pred = frame["y_pred"].to_numpy()
+    selected_cost = (
+        costs["escape_cost"] * ((y_true == 1) & (y_pred == 0))
+        + costs["review_cost"] * y_pred
+        + costs["overkill_cost"] * ((y_true == 0) & (y_pred == 1))
+    )
+    differences = 1000.0 * (selected_cost - costs["escape_cost"] * (y_true == 1))
+    inference = config["reporting"]["inference"]
+    expected = moving_block_paired_inference(
+        differences,
+        confidence=inference["confidence"],
+        n_iterations=inference["n_iterations"],
+        block_length=inference["block_length"],
+        random_state=inference["random_state"],
+    )
+    primary = result.iloc[0]
+    assert primary["metric"] == "cost_per_1000_wafers"
+    for key in ["effect_estimate", "ci_lower", "ci_upper", "raw_p_value"]:
+        assert primary[key] == expected[key]
+
+
+def _shuffled_input_data():
+    """Synthetic temporal data given to run() in a non-chronological row order."""
+    X, y, timestamps = synthetic_temporal_data()
+    order = np.random.default_rng(5).permutation(len(y))
+    return (
+        X.iloc[order].reset_index(drop=True),
+        y.iloc[order].reset_index(drop=True),
+        timestamps.iloc[order].reset_index(drop=True),
+    )
+
+
+class _StopAfterFirstWindow(Exception):
+    pass
+
+
+def _rows_seen_by_first_window(monkeypatch, tmp_path, config, X, y, timestamps):
+    """Run run() with stubs up to the first window and return the rows it would evaluate."""
+    captured = {}
+
+    def capture(config_arg, X_run, y_run, timestamps_run, source_row_ids_run, window):
+        captured.update(X=X_run, y=y_run, timestamps=timestamps_run, ids=source_row_ids_run)
+        raise _StopAfterFirstWindow
+
+    monkeypatch.setattr(temporal_protocol, "_results_dir", lambda config_arg: tmp_path)
+    monkeypatch.setattr(temporal_protocol, "start_run", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        temporal_protocol,
+        "load_dataset_from_config",
+        lambda *args, **kwargs: (X.copy(), y.copy(), timestamps.copy()),
+    )
+    monkeypatch.setattr(temporal_protocol, "evaluate_temporal_window", capture)
+    with pytest.raises(_StopAfterFirstWindow):
+        temporal_protocol.run(config)
+    return captured
+
+
+def test_run_without_placebo_seed_keeps_chronological_row_order(monkeypatch, tmp_path):
+    """E3 test 3: without placebo_shuffle_seed the row order is the stable timestamp sort."""
+    X, y, timestamps = _shuffled_input_data()
+    config = window_test_config()
+    config["data"] = {}
+    assert "placebo_shuffle_seed" not in config["temporal_split"]
+
+    seen = _rows_seen_by_first_window(monkeypatch, tmp_path, config, X, y, timestamps)
+
+    expected_order = np.argsort(timestamps.to_numpy(), kind="mergesort")
+    np.testing.assert_array_equal(seen["ids"].to_numpy(), expected_order)
+    pd.testing.assert_frame_equal(seen["X"], X.iloc[expected_order].reset_index(drop=True))
+    pd.testing.assert_series_equal(seen["y"], y.iloc[expected_order].reset_index(drop=True))
+    assert seen["timestamps"].is_monotonic_increasing
+
+
+def test_run_with_placebo_seed_permutes_rows_together(monkeypatch, tmp_path):
+    """E3 test 4: one permutation for X, y and ids; timestamps stay sorted; seed is reproducible."""
+    X, y, timestamps = _shuffled_input_data()
+    config = window_test_config()
+    config["data"] = {}
+    config["temporal_split"]["placebo_shuffle_seed"] = 4
+
+    seen = _rows_seen_by_first_window(monkeypatch, tmp_path, config, X, y, timestamps)
+    again = _rows_seen_by_first_window(monkeypatch, tmp_path, copy.deepcopy(config), X, y, timestamps)
+
+    ids = seen["ids"].to_numpy()
+    assert sorted(ids) == list(range(len(y)))
+    assert not np.array_equal(ids, np.argsort(timestamps.to_numpy(), kind="mergesort"))
+    # Every position still holds one original row: features, label and id agree.
+    pd.testing.assert_frame_equal(seen["X"], X.iloc[ids].reset_index(drop=True))
+    pd.testing.assert_series_equal(seen["y"], y.iloc[ids].reset_index(drop=True))
+    assert seen["timestamps"].is_monotonic_increasing
+    np.testing.assert_array_equal(ids, again["ids"].to_numpy())
+    # Test segments never share a row, so a source_row_id is predicted at most once per window.
+    for window in make_temporal_windows(seen["timestamps"], config["temporal_split"]):
+        assert len(set(ids[window.test_indices])) == len(window.test_indices)
+
+
+def test_future_test_labels_cannot_change_selection_after_placebo_shuffle():
+    """E3 test 5: the A1 leakage check still holds after shuffling rows."""
+    X, y, timestamps = synthetic_temporal_data()
+    source_row_ids = pd.Series(np.arange(len(y)), name="source_row_id")
+    X, y, source_row_ids = placebo_shuffle_rows(X, y, source_row_ids, seed=11)
+
+    _assert_locked_selection_ignores_test_segment(X, y, timestamps, source_row_ids)

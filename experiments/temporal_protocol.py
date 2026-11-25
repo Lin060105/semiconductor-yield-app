@@ -493,7 +493,9 @@ def temporal_statistical_inference_rows(config, prediction_rows):
                 for column in difference_columns.values()
             },
         )
-        .sort_values("timestamp")
+        # Rows that share a timestamp must keep a fixed order, otherwise the
+        # block bootstrap resamples different blocks from run to run.
+        .sort_values(["timestamp", "source_row_id"], kind="mergesort")
     )
     inference_config = config["reporting"].get("inference", {})
     confidence = float(inference_config.get("confidence", 0.95))
@@ -584,6 +586,23 @@ def _results_dir(config):
     return path
 
 
+def placebo_shuffle_rows(X, y, source_row_ids, seed):
+    """Shuffle rows for the exploratory shuffled-order control (plan E3).
+
+    One permutation is applied to ``X``, ``y`` and ``source_row_ids`` so every
+    row keeps its own features and label. The caller keeps the sorted
+    timestamps unchanged and uses them only as position labels for the window
+    split, so window sizes, costs and candidates stay as configured while the
+    rows inside each window become a random sample instead of a time slice.
+    """
+    permutation = np.random.default_rng(int(seed)).permutation(len(y))
+    return (
+        X.iloc[permutation].reset_index(drop=True),
+        y.iloc[permutation].reset_index(drop=True),
+        source_row_ids.iloc[permutation].reset_index(drop=True),
+    )
+
+
 def run(config):
     results_dir = _results_dir(config)
     if any((results_dir / name).exists() for name in REQUIRED_OUTPUTS):
@@ -609,6 +628,9 @@ def run(config):
     y = y.iloc[order].reset_index(drop=True)
     timestamps = timestamps.iloc[order].reset_index(drop=True)
     source_row_ids = source_row_ids.iloc[order].reset_index(drop=True)
+    placebo_shuffle_seed = config["temporal_split"].get("placebo_shuffle_seed")
+    if placebo_shuffle_seed is not None:
+        X, y, source_row_ids = placebo_shuffle_rows(X, y, source_row_ids, placebo_shuffle_seed)
     windows = make_temporal_windows(timestamps, config["temporal_split"])
 
     summary_rows = []
@@ -691,6 +713,9 @@ def run(config):
         "inference_method": "paired_moving_block_bootstrap",
         "secondary_random_benchmark_entry_point": "run_experiment.py",
     }
+    if placebo_shuffle_seed is not None:
+        # Only exploratory shuffled-order runs get this column; formal outputs keep their schema.
+        metadata["placebo_shuffle_seed"] = int(placebo_shuffle_seed)
     pd.DataFrame([metadata]).to_csv(results_dir / "run_metadata.csv", index=False)
     recorder.complete(metadata)
     print(f"Temporal evaluation completed. Artifacts saved to {results_dir}.")

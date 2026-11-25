@@ -119,4 +119,11 @@
 
 ## 8. 偏離紀錄
 
-（目前沒有。執行時若有任何與本計畫不同之處，寫在這裡。）
+以下在任何 E1–E4 執行**之前**寫下（2026-11-26，Opus 5.5）。第 2–5 節的規格沒有改動。
+
+1. **E4 的檢查點（block_length=25 重現正式結果）只有一個數字不同，原因已知。** A4（`docs/independent_audit_zh.md`）把推論中同時間列的順序固定為 `timestamp, source_row_id`。用修正後的程式重算 `temporal_formal` 的預測：primary 與 Brier 的效果、CI、p 值全部相同（差異 < 1e-16），log loss 的效果、下界、p 值也相同，只有 log loss 的 CI 上界從 0.152167 變為 0.152179（差 1.21e-5），而且新值與 G1 獨立重算的 0.15217886691703392 完全一致。計畫要求「到小數第 6 位完全相同」，這一格無法達成；判定方式改為：primary、Brier 與 log loss 其餘欄位相差 < 5e-7，log loss 上界等於獨立重算值（`tests/test_exploratory_block_length.py`）。E4 仍使用修正後的程式，因為 A4 依計畫要先於 E1–E4 完成。
+2. **E4 的輸出目錄用新的 schema 協定驗證。** E4 只產生一張表，沒有 temporal 的必要輸出，無法通過 `--protocol temporal_primary`。在 `schemas/research-output-schema.yaml` 新增 `exploratory_block_length_sensitivity`（只新增，不動既有協定），E4 目錄仍有 `resolved_config.yaml`、`run_provenance.json`、`output_manifest.json` 並用這個協定驗證。設定檔：`config_exploratory_block_length.yaml`；腳本：`scripts/exploratory_block_length.py`。
+3. **E3 用一份設定檔加一支執行腳本，而不是 20 份設定檔。** `config_temporal_shuffled_order.yaml` 的 `exploratory.placebo_shuffle_seeds` 事前列出 1–20；`scripts/run_exploratory_shuffled_order.py` 對每個種子設定 `temporal_split.placebo_shuffle_seed` 與 `seed_NN` 輸出目錄後呼叫原本的 temporal runner，所以每個種子目錄的 `resolved_config.yaml` 都記錄了自己的種子。失敗的種子會列出並保留，不會略過。
+4. **`run_metadata.csv` 的種子欄只在有設定種子時出現。** 計畫說要多一欄記錄種子；為了讓「沒有這個鍵時行為完全不變」也適用於輸出格式，正式與 E1／E2 的 `run_metadata.csv` 不多出空欄。
+5. **E2 的輸出目錄名稱**：`<model>` 用 `logistic`／`rf`，即 `exploratory_calibration_logistic_sigmoid`、`exploratory_calibration_logistic_platt_unpenalized`、`exploratory_calibration_rf_sigmoid`、`exploratory_calibration_rf_platt_unpenalized`。設定檔由 E1 的設定檔只改 `project`、`calibration_methods`、`outputs` 產生（`config_temporal_calibration_*.yaml`）。
+6. **scikit-learn 1.2.2 接受 `penalty=None`**（以 `-W error::FutureWarning` 確認沒有棄用警告），所以照原規格實作，沒有改用 `penalty="none"`。

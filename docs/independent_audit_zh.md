@@ -80,3 +80,46 @@ G2 剩下的部分改用「可執行的測試」完成，比人工讀程式列�
 
 - 【確認】v2 門檻格點下界：`results/research_v2/experiment_results.csv` 中 `random_forest + class_weight` 的 10 個 seed，有 **5 個**選到 0.05（seed 7、13、42、123、202），另外 5 個選到 0.10；平均 0.075 與 `best_model_summary.csv` 一致。全部 320 次執行中有 153 次選到 0.05。格點由 `config_research_v2.yaml` 設為 0.05 到 0.95、間隔 0.05，所以約一半的執行碰到格點下界。第 4 點的【推測】因此成立。
 - 【確認】v2 的最佳組合由 `experiments/research_runner.py:339` 依 `cost_score_mean`（`experiment_results.csv` 的 test 指標）排序取得。已在 `AGENTS.md`、`docs/project_tutorial.md`、`docs/research_progress_report_zh.md`、`docs/reproducibility.md` 引用 v2 數字處加註。
+
+## A1–A5 執行結果（2026-11-26，Opus 5.5）
+
+結論：**A1–A3 的新測試全部通過，沒有找到洩漏。** 為了確認這些測試真的抓得到洩漏，另外做了 mutation 檢查：暫時把 test 列混進訓練段或前處理的 fit，五個測試（A1、A2、A3 holdout、A3 temporal、E3 打亂後的 A1）都以斷言失敗，還原後再次通過。所以「通過」不是因為測試沒測到東西。
+
+| 編號 | 測試（檔案::名稱） | 做法 | 結果 |
+| --- | --- | --- | --- |
+| A1 | `tests/test_temporal_protocol.py::test_future_test_labels_cannot_change_locked_temporal_selection` | 改呼叫 `evaluate_temporal_window`；第二次執行把 test 段標籤全部翻轉、特徵全部 +1000，並斷言被改的資料確實只在 test 段 | 選模紀錄（整張 `selection_rows`）、選到的門檻與候選完全相同；test 段的 fail 數不同 |
+| A2 | `tests/test_nested_protocol.py::test_outer_test_feature_changes_cannot_change_locked_selection` | 只改 outer test 列的特徵（+1000，5 列設 NaN），標籤不變；攔截每一次前處理 fit | inner trace、選模、門檻、每次 fit 學到的參數（刪除欄、填補值、選到的特徵、縮放平均與標準差）都相同；最大 fit 列數等於 outer train 列數 |
+| A3 | `tests/test_preprocessing_fit_scope.py`（2 個）、`tests/test_temporal_protocol.py::test_window_preprocessing_is_fit_on_training_rows_only` | train 以外的列改成會移動每個參數的極端值（全空欄補值、常數欄改成遞增、加 NaN、極大值） | 全空欄篩選、常數欄篩選、中位數填補、ANOVA F 選特徵（含 F 分數）、標準化的參數全部相同 |
+| A4 | `tests/test_temporal_protocol.py::test_temporal_inference_orders_timestamp_ties_by_source_row_id` | `experiments/temporal_protocol.py` 的推論排序改為 `sort_values(["timestamp", "source_row_id"], kind="mergesort")`；測試打亂輸入列順序，並依文件定義的順序獨立重算 primary | 輸出逐位相同；primary 的效果、CI、p 值與獨立重算完全相同 |
+| A5 | `pytest tests/ -q`、`flake8 experiments` | 3.9 環境 | 65 passed、flake8 0；`independent_recompute_v3.py` 在 3.9 下的結果與 G1（3.14）相同 |
+
+### A4 的影響（已確認）
+
+- 全專案只有 `temporal_protocol.py` 推論那一處只用 `timestamp` 排序；切窗前的排序（`run()` 內 `np.argsort(..., kind="mergesort")`）本來就是穩定排序，同時間列依原始列號排列，不受影響。
+- 舊程式其實每次執行結果都一樣（groupby 之後的輸入順序固定，quicksort 對相同輸入的結果也固定；T5 的 clean rerun 得到逐位相同的 `statistical_inference.csv` 可佐證），問題在於同時間列的順序沒有被定義，取決於排序演算法的內部行為。
+- 用修正後的程式對 `temporal_formal` 的預測重算：只有 log loss 信賴區間上界改變（0.152167 → 0.152179，差 1.21e-5），新值與 G1 的獨立重算值 0.15217886691703392 完全一致；primary 與 Brier 的所有數字不變（差異 < 1e-16）。`temporal_formal` 沒有被修改。
+
+### A3 對照表：每個 fit／transform 呼叫
+
+「fit 資料段」指該次 fit 實際收到的列；行號以 2026-11-26 的程式為準。
+
+| 位置 | 呼叫 | fit 用的資料段 | transform／預測用的資料段 | 對應測試 |
+| --- | --- | --- | --- | --- |
+| `experiments/data_pipeline.py:56-61` | 全空欄、常數欄篩選（`_fit_filter_columns`） | 傳入 `fit_transform` 的列 | 同一個前處理器之後 `transform` 的任何列 | A3 |
+| `experiments/data_pipeline.py:73` | 中位數填補 `imputer.fit_transform` | 同上 | 同上（`:91`） | A3 |
+| `experiments/data_pipeline.py:79` | ANOVA F 選特徵 `selector.fit_transform` | 同上（使用該段標籤） | 同上（`:92`） | A3 |
+| `experiments/data_pipeline.py:85` | 標準化 `scaler.fit_transform` | 同上 | 同上（`:93`） | A3 |
+| `experiments/data_pipeline.py:248-250` | v2 holdout 前處理 | train split | validation、test split | A3 holdout |
+| `experiments/modeling.py:181,183` | SMOTE／ADASYN `fit_resample` | 呼叫端傳入的已前處理訓練資料 | 不適用（只產生訓練樣本） | 由呼叫端保證（見下兩列） |
+| `experiments/nested_protocol.py:244,259` | `_fit_base_candidate`：前處理 fit、重抽樣、模型 fit | 呼叫端傳入的 `X_train` | — | A2、A3 temporal |
+| `experiments/nested_protocol.py:295-307` | inner OOF 校準：fold 前處理與模型、`ScoreCalibrator.fit` | 訓練段內的 fold fit 列；校準器用訓練段的 OOF 分數 | 該 fold 的 holdout 列（訓練段內） | A2、A3 temporal、`test_temporal_calibration_uses_training_only_inner_oof_predictions` |
+| `experiments/nested_protocol.py:310` | 最終模型 fit | 整個訓練段 | — | A2、A3 temporal |
+| `experiments/nested_protocol.py:415-422` | inner CV 選模 | outer train 的 inner fit 列 | outer train 的 inner validation 列 | A2、`test_outer_test_label_changes_cannot_change_locked_selection` |
+| `experiments/nested_protocol.py:558-565` | outer 最終 fit 與評估 | outer train | outer test | A2 |
+| `experiments/temporal_protocol.py:155,188-196` | 每窗每個候選的 fit 與 validation 打分 | 該窗 train 段 | 該窗 validation 段 | A1、A3 temporal |
+| `experiments/temporal_protocol.py:300` | 選定程序在 test 段打分 | （沿用 train 段 fit 的模型） | 該窗 test 段 | A1 |
+| `experiments/temporal_protocol.py:655` | 特徵漂移（PSI、缺值率差、SMD），描述用，不進模型 | 參考段為 train | validation、test 段 | 不適用（不影響選模） |
+| `experiments/research_runner.py:158,217` | v2 的 sigmoid 校準（僅用來報 test Brier） | validation split | test split | 不適用（不影響選模；只影響 v2 的一個描述性欄位） |
+| `experiments/research_runner.py:181` | v2 模型 fit | train split（重抽樣後） | validation、test split | A3 holdout（前處理部分） |
+
+沒有任何一處的 fit 用到訓練段以外的資料，因此沒有需要回報給 Fable 判讀的發現。

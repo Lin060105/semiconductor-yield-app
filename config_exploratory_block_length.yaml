@@ -1,0 +1,18 @@
+# Post hoc exploratory analysis E4 (docs/exploratory_analysis_plan.md, section 2).
+# Re-runs the temporal primary inference on the frozen temporal_formal test
+# predictions with different moving-block lengths. Nothing is retrained and
+# the source directory is only read. Do not edit after the first run.
+project:
+  name: semiconductor_yield_research
+  description: Post hoc exploratory bootstrap block-length sensitivity (E4)
+  protocol_version: research_v3_temporal_exploratory_block_length
+  analysis_class: exploratory
+
+source:
+  results_dir: results/research_v3/temporal_formal
+
+# Fixed in the plan before any run; do not add or drop values.
+block_lengths: [1, 5, 10, 25, 50, 100]
+
+outputs:
+  results_dir: results/research_v3/exploratory_block_length
