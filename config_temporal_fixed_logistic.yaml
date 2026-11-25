@@ -1,0 +1,130 @@
+# DRAFT written 2026-11-17 for the post hoc exploratory analysis E1.
+# Specification: docs/exploratory_analysis_plan.md. Do not edit after the first run.
+# Identical to config_temporal.yaml except project, search_space, and outputs.
+project:
+  name: semiconductor_yield_research
+  description: Post hoc exploratory fixed-model temporal challenge (fixed_logistic)
+  protocol_version: research_v3_temporal_exploratory_fixed_logistic
+  analysis_class: exploratory
+
+data:
+  source: raw_secom
+  raw_features_path: data/secom_features.txt
+  raw_labels_path: data/secom_labels.txt
+  metadata_path: data/secom_metadata.yaml
+  verify_sha256: true
+  expected_feature_count: 590
+  target_column: label
+
+# Boundaries are adjusted to keep identical timestamps in the same segment.
+# Each next origin advances by step_rows; no future test labels enter selection.
+temporal_split:
+  strategy: expanding_window
+  initial_train_rows: 600
+  validation_rows: 200
+  test_rows: 200
+  step_rows: 200
+  max_windows: 4
+  include_partial_test: true
+  min_test_rows: 100
+  calibration:
+    # Calibrator is fit on raw training-only inner OOF predictions.
+    n_splits: 3
+    shuffle: true
+    random_state: 4100
+
+selection:
+  primary_metric: cost_per_1000_wafers
+  utility:
+    escape_cost: 100
+    review_cost: 2
+    overkill_cost: 5
+  max_review_rate: 0.20
+  thresholds:
+    method: unique_scores
+    include_no_positive: true
+
+search_space:
+  feature_selection_k: [80]
+  calibration_methods: [none]
+  models:
+    logistic_regression:
+      strategies: [no_resampling]
+      hyperparameters:
+        - {C: 1.0, solver: liblinear}
+
+# Shared with the secondary random nested-CV implementation. No-op combinations
+# remain explicitly rejected before fitting.
+compatibility:
+  known_strategies: [no_resampling, smote, adasyn, class_weight]
+  model_strategy:
+    logistic_regression: [no_resampling, smote, adasyn, class_weight]
+    random_forest: [no_resampling, smote, adasyn, class_weight]
+    xgboost: [no_resampling, smote, adasyn, class_weight]
+    lightgbm: [no_resampling, smote, adasyn, class_weight]
+    catboost: [no_resampling, smote, adasyn, class_weight]
+    balanced_random_forest: [no_resampling]
+    easy_ensemble: [no_resampling]
+    isolation_forest: [no_resampling]
+
+sensitivity:
+  prevalences: [0.03, 0.0664, 0.10, 0.15]
+  review_capacities: [0.00, 0.05, 0.10, 0.20, 0.30, 0.50, 1.00]
+  cost_scenarios:
+    - name: default
+      escape_cost: 100
+      review_cost: 2
+      overkill_cost: 5
+    - name: lower_escape
+      escape_cost: 50
+      review_cost: 2
+      overkill_cost: 5
+    - name: higher_escape
+      escape_cost: 200
+      review_cost: 2
+      overkill_cost: 5
+    - name: higher_review
+      escape_cost: 100
+      review_cost: 10
+      overkill_cost: 5
+    - name: higher_overkill
+      escape_cost: 100
+      review_cost: 2
+      overkill_cost: 20
+
+runtime:
+  n_jobs: -1
+  random_state: 2026
+
+reporting:
+  endpoints:
+    primary:
+      metric: cost_per_1000_wafers
+      direction: minimize
+      claim_class: confirmatory
+    secondary:
+      - {metric: brier_score, direction: minimize, claim_class: exploratory}
+      - {metric: log_loss, direction: minimize, claim_class: exploratory}
+    exploratory:
+      - {metric: average_precision, direction: maximize, claim_class: descriptive}
+      - {metric: pr_auc, direction: maximize, claim_class: descriptive}
+      - {metric: recall, direction: maximize, claim_class: descriptive}
+      - {metric: precision, direction: maximize, claim_class: descriptive}
+      - {metric: brier_skill_score, direction: maximize, claim_class: descriptive}
+      - {metric: calibration_intercept, direction: minimize, claim_class: descriptive}
+      - {metric: calibration_slope, direction: maximize, claim_class: descriptive}
+      - {metric: recall_at_top_20_percent, direction: maximize, claim_class: descriptive}
+  inference:
+    confidence: 0.95
+    n_iterations: 2000
+    block_length: 25
+    random_state: 123
+    method: paired_moving_block_bootstrap
+    secondary_correction: holm
+  bootstrap:
+    confidence: 0.95
+    n_iterations: 2000
+    random_state: 123
+
+outputs:
+  results_dir: results/research_v3/exploratory_fixed_logistic

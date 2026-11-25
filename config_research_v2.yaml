@@ -1,0 +1,65 @@
+project:
+  name: semiconductor_yield_research
+  description: Published research_v2 repeated holdout SECOM benchmark
+  protocol_version: research_v2_repeated_holdout
+
+data:
+  source: raw_secom
+  raw_features_path: data/secom_features.txt
+  raw_labels_path: data/secom_labels.txt
+  metadata_path: data/secom_metadata.yaml
+  verify_sha256: true
+  expected_feature_count: 590
+  target_column: label
+
+# Fractions are proportions of the complete dataset and are consumed by
+# experiments/data_pipeline.py. They must be positive and sum to 1.0.
+split:
+  holdout:
+    train_fraction: 0.60
+    validation_fraction: 0.20
+    test_fraction: 0.20
+
+experiment:
+  seeds: [7, 13, 21, 42, 88, 123, 202, 404, 777, 1001]
+  feature_selection_k: 80
+  models:
+    - logistic_regression
+    - random_forest
+    - xgboost
+    - lightgbm
+    - catboost
+    - balanced_random_forest
+    - easy_ensemble
+    - isolation_forest
+  sampling_methods: [no_resampling, smote, adasyn, class_weight]
+  thresholds:
+    start: 0.05
+    stop: 0.95
+    step: 0.05
+  cost:
+    false_negative: 100
+    false_positive: 5
+  cost_ratios:
+    - {false_negative: 100, false_positive: 5}
+    - {false_negative: 50, false_positive: 5}
+    - {false_negative: 20, false_positive: 5}
+    - {false_negative: 10, false_positive: 5}
+    - {false_negative: 5, false_positive: 5}
+  calibration:
+    n_bins: 10
+  bootstrap:
+    confidence: 0.95
+    n_iterations: 2000
+    random_state: 123
+
+runtime:
+  n_jobs: -1
+
+shap:
+  top_n: 20
+  local_cases: 3
+  max_samples: 300
+
+outputs:
+  results_dir: results/research_v2

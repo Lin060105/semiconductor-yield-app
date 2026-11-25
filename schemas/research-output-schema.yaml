@@ -1,0 +1,43 @@
+schema_version: 1
+
+common_files:
+  resolved_config.yaml: []
+  run_metadata.csv: []
+  run_provenance.json: []
+  output_manifest.json: []
+
+protocols:
+  research_v2_repeated_holdout:
+    files:
+      dataset_summary.csv: [source, rows, features, pass_count, fail_count]
+      dataset_splits.csv: [seed, train_rows, val_rows, test_rows]
+      experiment_results.csv: [seed, model_name, sampling_method, recall, precision, cost_score]
+      experiment_status.csv: [seed, model_name, sampling_method, status]
+      best_model_summary.csv: [model_name, sampling_method, cost_score_mean]
+      metric_ci_summary.csv: [model_name, sampling_method, metric, mean, ci_lower, ci_upper]
+      paired_comparisons.csv: [best_model_name, baseline_model_name, metric]
+      ablation_results.csv: [variant, model_name, sampling_method]
+      cost_sensitivity.csv: [cost_ratio, model_name, sampling_method, cost_score_mean]
+      calibration_summary.csv: [model_name, sampling_method, brier_score_mean]
+      threshold_sweep.csv: [seed, model_name, sampling_method, split, threshold]
+  random_stratified_nested_cv_secondary:
+    files:
+      inner_selection_trace.csv: [candidate_id, outer_fold, status, selected]
+      outer_fold_selections.csv: [candidate_id, evaluation_role, outer_fold, selected_threshold]
+      outer_test_predictions.csv: [evaluation_role, outer_fold, row_id, y_true, fail_score, y_pred]
+      outer_test_metrics.csv: [evaluation_role, outer_fold, cost_per_sample, average_precision]
+      aggregate_metrics.csv: [evaluation_role, metric, mean, n]
+      statistical_inference.csv: [metric, endpoint_role, inference_method]
+      model_strategy_compatibility.csv: [model_name, imbalance_strategy, allowed]
+  temporal_primary:
+    files:
+      window_summary.csv: [window_id, segment, rows, fails, start_timestamp, end_timestamp]
+      feature_drift.csv: [feature, window_id, missing_rate_delta, standardized_mean_difference]
+      validation_selection.csv: [candidate_id, window_id, validation_threshold, selected]
+      temporal_test_predictions.csv: [window_id, source_row_id, timestamp, y_true, fail_score, y_pred]
+      temporal_test_metrics.csv: [window_id, cost_per_1000_wafers, average_precision, recall]
+      capacity_utility_curve.csv: [window_id, nominal_review_capacity, utility_per_1000_wafers]
+      cost_threshold_sensitivity.csv: [window_id, cost_scenario, validation_selected_threshold]
+      sensitivity_analysis.csv: [window_id, assumed_prevalence, cost_scenario]
+      aggregate_metrics.csv: [protocol, metric, mean, n]
+      statistical_inference.csv: [protocol, metric, endpoint_role, inference_method]
