@@ -1,0 +1,182 @@
+compatibility:
+  known_strategies:
+  - no_resampling
+  - smote
+  - adasyn
+  - class_weight
+  model_strategy:
+    balanced_random_forest:
+    - no_resampling
+    catboost:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    easy_ensemble:
+    - no_resampling
+    isolation_forest:
+    - no_resampling
+    lightgbm:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    logistic_regression:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    random_forest:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    xgboost:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+data:
+  expected_feature_count: 590
+  metadata_path: data/secom_metadata.yaml
+  raw_features_path: data/secom_features.txt
+  raw_labels_path: data/secom_labels.txt
+  source: raw_secom
+  target_column: label
+  verify_sha256: true
+outputs:
+  results_dir: results/research_v3/formal_clean
+project:
+  description: Secondary random nested-CV SECOM fail-ranking benchmark
+  name: semiconductor_yield_research
+  protocol_version: research_v3_nested
+reporting:
+  bootstrap:
+    confidence: 0.95
+    n_iterations: 2000
+    random_state: 123
+  endpoints:
+    exploratory:
+    - claim_class: descriptive
+      direction: maximize
+      metric: precision
+    - claim_class: descriptive
+      direction: maximize
+      metric: pr_auc
+    - claim_class: descriptive
+      direction: maximize
+      metric: roc_auc
+    - claim_class: descriptive
+      direction: minimize
+      metric: calibration_intercept
+    - claim_class: descriptive
+      direction: maximize
+      metric: calibration_slope
+    - claim_class: descriptive
+      direction: maximize
+      metric: recall_at_top_20_percent
+    primary:
+      claim_class: confirmatory
+      direction: minimize
+      metric: cost_per_sample
+    secondary:
+    - claim_class: exploratory
+      direction: maximize
+      metric: average_precision
+    - claim_class: exploratory
+      direction: maximize
+      metric: recall
+    - claim_class: exploratory
+      direction: maximize
+      metric: brier_skill_score
+    - claim_class: exploratory
+      direction: minimize
+      metric: log_loss
+  inference:
+    confidence: 0.95
+    method: corrected_resampled_t
+    secondary_correction: holm
+runtime:
+  n_jobs: -1
+search_space:
+  calibration_methods:
+  - none
+  - sigmoid
+  feature_selection_k:
+  - 80
+  - all
+  models:
+    logistic_regression:
+      hyperparameters:
+      - C: 0.1
+        solver: liblinear
+      - C: 1.0
+        solver: liblinear
+      strategies:
+      - no_resampling
+      - class_weight
+    random_forest:
+      hyperparameters:
+      - max_depth: 6
+        min_samples_leaf: 2
+        n_estimators: 120
+      - max_depth: 10
+        min_samples_leaf: 2
+        n_estimators: 120
+      strategies:
+      - no_resampling
+      - class_weight
+      - smote
+    xgboost:
+      hyperparameters:
+      - learning_rate: 0.05
+        max_depth: 3
+        n_estimators: 120
+      - learning_rate: 0.08
+        max_depth: 3
+        n_estimators: 120
+      strategies:
+      - no_resampling
+      - class_weight
+selection:
+  cost:
+    false_negative: 100
+    false_positive: 5
+  final_tie_breaker: candidate_id
+  primary_baseline:
+    calibration: none
+    feature_selection_k: 80
+    hyperparameters:
+      C: 1.0
+      solver: liblinear
+    imbalance_strategy: no_resampling
+    model_name: logistic_regression
+  primary_direction: minimize
+  primary_metric: cost_per_sample
+  thresholds:
+    include_no_positive: true
+    method: unique_scores
+  tie_breaking:
+  - direction: minimize
+    metric: false_negative_rate
+  - direction: maximize
+    metric: average_precision
+  - direction: minimize
+    metric: brier_score
+  - direction: minimize
+    metric: threshold
+split:
+  calibration:
+    n_splits: 3
+    random_state: 4100
+    shuffle: true
+  inner_cv:
+    n_splits: 3
+    random_state: 3100
+    shuffle: true
+    type: stratified_kfold
+  outer_cv:
+    n_repeats: 1
+    n_splits: 5
+    random_state: 2026
+    type: repeated_stratified_kfold

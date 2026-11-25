@@ -1,0 +1,2 @@
+protocol,git_sha,git_dirty,config_sha256,outer_fold_count,candidate_count,primary_metric,unique_primary_endpoint,primary_claim_class,secondary_multiplicity_correction,outer_fold_metrics_treated_as_iid,inference_method,primary_baseline_candidate_id
+random_stratified_nested_cv_secondary,ba669339d2ab8efb35095dfa203bb0a2cf7fe1fa,False,0e1044b490081ba1a02b2d1020b445f743adb096667ca6aa4bf339410eb70fd3,5,56,cost_per_sample,cost_per_sample,confirmatory,holm,False,corrected_resampled_t,"logistic_regression|no_resampling|80|none|{""C"":1.0,""solver"":""liblinear""}"
