@@ -1,0 +1,69 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 157,
+      "path": "dataset_summary.csv",
+      "sha256": "d5db24c4d53ba245e4e705270d8b1017c9441468df3410096cb0405d3b68151d"
+    },
+    {
+      "bytes": 559,
+      "path": "dataset_splits.csv",
+      "sha256": "56b483ead80541eee3b78ea248fd7ff6934eecac0e0a43ba001a98d417429578"
+    },
+    {
+      "bytes": 12128,
+      "path": "experiment_status.csv",
+      "sha256": "95160498e40d663c7a4bd5f0167d1bea7a83c54fa5d5e35060a4bf2f24942ca4"
+    },
+    {
+      "bytes": 108699,
+      "path": "experiment_results.csv",
+      "sha256": "3d5619e587ccdb8ebe70db465ecdeb8ac9bdc2f3a665351abc6cbd65a11b67f1"
+    },
+    {
+      "bytes": 19502,
+      "path": "best_model_summary.csv",
+      "sha256": "29003512c440390ec97bce54061c8904da785c0798c4779c0a5ee938ce5ae1eb"
+    },
+    {
+      "bytes": 56524,
+      "path": "metric_ci_summary.csv",
+      "sha256": "356268230d65c18a460a2449e360146ad3aab565b17df0d51ff36b93243ebab4"
+    },
+    {
+      "bytes": 1491,
+      "path": "paired_comparisons.csv",
+      "sha256": "955b3f8793f2cfa199c1c09a2281f9c46599d3d1a363751c881f365b81d1fb0a"
+    },
+    {
+      "bytes": 2146,
+      "path": "ablation_results.csv",
+      "sha256": "19f7bc7fe2446772bcb8178ffa5097c9c5a9e905c63a23bae8a5870e911c9ae8"
+    },
+    {
+      "bytes": 53048,
+      "path": "cost_sensitivity.csv",
+      "sha256": "d3a592e935d94d5ff7c40676ec3b9d697f8dbae5d9fd47143d50c9f5f7afe4b6"
+    },
+    {
+      "bytes": 4212,
+      "path": "calibration_summary.csv",
+      "sha256": "5e059f330da134b598621062086c5ae743ca7ed43953c2397a00a1fb5ec206a1"
+    },
+    {
+      "bytes": 4948,
+      "path": "paper_results_summary.md",
+      "sha256": "73b751cc809b500b345a4e1ee2c558d08cea00d8a3556e3033eb38a62beb8567"
+    },
+    {
+      "bytes": 238,
+      "path": "run_metadata.csv",
+      "sha256": "d870ade42f2b2bc184b7cc5a374562da69191acd17eafa91be7cb8674996af89"
+    }
+  ],
+  "generated_on": "2026-07-14",
+  "historical_run_provenance_available": false,
+  "schema_version": 1,
+  "snapshot": "research_v2_existing_compact"
+}

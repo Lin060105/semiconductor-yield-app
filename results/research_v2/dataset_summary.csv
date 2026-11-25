@@ -1,0 +1,2 @@
+source,rows,features,missing_values,all_null_features_before_split,pass_count,fail_count,fail_rate
+raw_secom,1567,590,41951,0,1463,104,0.06636885768985322

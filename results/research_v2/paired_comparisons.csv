@@ -1,0 +1,9 @@
+best_model_name,best_sampling_method,baseline_model_name,baseline_sampling_method,metric,best_mean,baseline_mean,mean_difference_best_minus_baseline,statistic,p_value,n_pairs,test
+random_forest,class_weight,random_forest,no_resampling,cost_score,1156.0,1236.0,-80.0,14.0,0.193359375,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,random_forest,no_resampling,recall,0.7904761904761904,0.7095238095238094,0.08095238095238097,5.0,0.12750833049058283,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,random_forest,no_resampling,roc_auc,0.7245002437835203,0.6826913700633838,0.04180887372013651,6.0,0.02734375,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,random_forest,no_resampling,pr_auc,0.17746997818263363,0.16207450161174922,0.01539547657088445,18.0,0.375,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,logistic_regression,no_resampling,cost_score,1156.0,1449.0,-293.0,2.0,0.005859375,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,logistic_regression,no_resampling,recall,0.7904761904761904,0.4999999999999999,0.29047619047619044,0.0,0.001953125,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,logistic_regression,no_resampling,roc_auc,0.7245002437835203,0.6633512107914838,0.0611490329920364,0.0,0.001953125,10,paired_wilcoxon_signed_rank
+random_forest,class_weight,logistic_regression,no_resampling,pr_auc,0.17746997818263363,0.15280490484963635,0.024665073332997285,8.0,0.048828125,10,paired_wilcoxon_signed_rank
