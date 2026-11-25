@@ -1,0 +1,17 @@
+# Legacy Streamlit/PyCaret demo only. Do not install this file for the formal
+# research pipeline. These pins preserve the pre-existing demo compatibility
+# envelope on Python 3.9.
+streamlit==1.31.1
+pandas==1.5.3
+numpy==1.23.5
+shap==0.41.0
+matplotlib==3.7.5
+pycaret[full]==3.0.0
+scikit-learn==1.2.2
+joblib==1.2.0
+scipy==1.10.1
+PyYAML==6.0.1
+imbalanced-learn==0.10.1
+xgboost==1.7.6
+lightgbm==3.3.5
+catboost==1.2.2

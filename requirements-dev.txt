@@ -1,0 +1,5 @@
+# CI and research-development input for the generated hashed lock.
+-r requirements-research.txt
+
+pytest==7.4.4
+flake8==6.1.0

@@ -1,0 +1,43 @@
+dataset:
+  name: SECOM
+  uci_dataset_id: 179
+  repository: UCI Machine Learning Repository
+  landing_page: https://archive.ics.uci.edu/dataset/179/secom
+  archive_url: https://archive.ics.uci.edu/static/public/179/secom.zip
+  doi: 10.24432/C54305
+  citation: McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository.
+  license:
+    name: Creative Commons Attribution 4.0 International
+    spdx: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+  downloaded_on: 2026-01-28
+  downloaded_on_basis: Reconstructed from the preserved original local file modification timestamps; UCI does not publish this repository's download event.
+  repository_imported_on: 2026-02-07
+  hashes_verified_on: 2026-07-14
+  official_archive_cross_checked_on: 2026-07-14
+
+files:
+  features:
+    source_name: secom.data
+    local_path: data/secom_features.txt
+    bytes: 5389983
+    sha256: 20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c
+    accepted_variants:
+      - name: official_crlf
+        bytes: 5389983
+        sha256: 20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c
+      - name: historical_git_lf_normalized
+        bytes: 5388416
+        sha256: 4503bdb42e63687d1c7586bdc1796df9a7cb5ae9cc9c0443d84957a446de3aaf
+  labels:
+    source_name: secom_labels.data
+    local_path: data/secom_labels.txt
+    bytes: 40638
+    sha256: 126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03
+    accepted_variants:
+      - name: official_crlf
+        bytes: 40638
+        sha256: 126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03
+      - name: historical_git_lf_normalized
+        bytes: 39071
+        sha256: 2fb2e8b5dfe77ba96ecf0960ff00f2ba9311795383a8342d4588a7cb37c816ef

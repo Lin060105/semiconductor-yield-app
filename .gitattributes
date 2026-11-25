@@ -7,6 +7,17 @@
 *.yml text eol=lf
 *.json text eol=lf
 
+# Preserve the exact upstream UCI bytes so clean checkouts retain the verified
+# SHA-256 values (the official files use CRLF line endings).
+data/secom_features.txt -text
+data/secom_labels.txt -text
+
+# Research outputs are covered by SHA-256 manifests (output_manifest.json,
+# compact_snapshot_manifest.json). Keep their exact bytes (the runners write
+# CRLF on Windows) so a clean checkout still matches the recorded checksums.
+results/research_v2/** -text
+results/research_v3/** -text
+
 *.png binary
 *.pkl binary
 *.ipynb text eol=lf

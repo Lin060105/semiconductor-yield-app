@@ -1,0 +1,15 @@
+# Formal research runtime dependencies.
+# Supported interpreter: CPython 3.9 only. Install requirements-lock.txt for
+# clean-machine and CI reproduction; this file is the human-maintained input.
+numpy==1.23.5
+pandas==1.5.3
+scipy==1.10.1
+scikit-learn==1.2.2
+joblib==1.2.0
+PyYAML==6.0.1
+imbalanced-learn==0.10.1
+xgboost==1.7.6
+lightgbm==3.3.5
+catboost==1.2.2
+matplotlib==3.7.5
+shap==0.41.0

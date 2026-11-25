@@ -36,3 +36,34 @@ reports/secom_processed.csv
 # data/secom_processed.csv
 secom_processed.csv
 required_features.pkl
+
+# --- Research smoke/CI outputs (recreated from raw data) ---
+research_v2_smoke/
+results/research_v2_smoke/
+results/research_v3/*smoke*/
+results/research_v3/ci_smoke/
+
+# --- Research virtual environment (rebuilt from requirements-lock.txt) ---
+.venv/
+
+# --- Research outputs that are not versioned ---
+# Root-level results/ files are leftovers of an earlier v2 run and of exploratory
+# SHAP; they are not formal results.
+/results/*.csv
+/results/*.png
+# Only the compact, checksum-audited v2 snapshot is versioned; the other v2 files
+# are large tables that results/research_v2/compact_snapshot_manifest.json does not cover.
+/results/research_v2/*
+!/results/research_v2/dataset_summary.csv
+!/results/research_v2/dataset_splits.csv
+!/results/research_v2/experiment_status.csv
+!/results/research_v2/experiment_results.csv
+!/results/research_v2/best_model_summary.csv
+!/results/research_v2/metric_ci_summary.csv
+!/results/research_v2/paired_comparisons.csv
+!/results/research_v2/ablation_results.csv
+!/results/research_v2/cost_sensitivity.csv
+!/results/research_v2/calibration_summary.csv
+!/results/research_v2/paper_results_summary.md
+!/results/research_v2/run_metadata.csv
+!/results/research_v2/compact_snapshot_manifest.json
