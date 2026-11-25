@@ -493,8 +493,8 @@ def temporal_statistical_inference_rows(config, prediction_rows):
                 for column in difference_columns.values()
             },
         )
-        # Rows that share a timestamp must keep a fixed order, otherwise the
-        # block bootstrap resamples different blocks from run to run.
+        # The block bootstrap resamples contiguous rows, so rows that share a
+        # timestamp need a defined order instead of one left to the sort algorithm.
         .sort_values(["timestamp", "source_row_id"], kind="mergesort")
     )
     inference_config = config["reporting"].get("inference", {})

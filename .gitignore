@@ -43,6 +43,12 @@ results/research_v2_smoke/
 results/research_v3/*smoke*/
 results/research_v3/ci_smoke/
 
+# --- Exploratory outputs (docs/exploratory_analysis_plan.md) ---
+# Ignored while a batch of runs is in progress so that every run starts from a
+# clean worktree (provenance records git_dirty from git status). Validated
+# directories are then committed explicitly with git add -f.
+results/research_v3/exploratory_*/
+
 # --- Research virtual environment (rebuilt from requirements-lock.txt) ---
 .venv/
 
