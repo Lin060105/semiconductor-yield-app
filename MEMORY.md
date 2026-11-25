@@ -61,3 +61,14 @@
 - 基準：verify_secom_data 通過、pytest 53 passed、flake8 0、兩個 validator 通過（file_count 14／10，`git_dirty=true`）、temporal smoke（`results/research_v3/claude_smoke_01`，約 90 秒）通過；`independent_recompute_v3.py` 在 3.9 下結果與 Fable 在 3.14 下相同（唯一差異仍是 log loss 上界 1.2e-5）。
 - **git status 的兩個非直覺現象**：(1) 被排除的 logs.log、notebook checkpoint、`scripts/catboost_info/` 其實是第一代追蹤的產物，所以在副本顯示為 `D`；(2) 兩個 raw 檔顯示 `M` 只是換行差異（HEAD 存的是舊 `.gitattributes` 轉成的 LF，工作樹是官方 CRLF 且已設 `-text`）；`CODEX` 沒顯示是因為 index 的 stat 快取。T2 會把這兩類變更正式 commit。
 - 機器上沒有任何 scheduled push 的 Windows 工作排程。
+
+## 2026-11-26 T2–T4（Opus 5.5）
+
+- **commit 放在 `research-v3` 分支**，`main` 保持與 `origin/main`（第一代公開內容）相同；要不要合併到 main、怎麼 push 由 Lin 在 T7 後決定。
+- **結果目錄設 `-text`（`.gitattributes`）**：runner 在 Windows 寫出 CRLF，原本的 `text=auto`／`eol=lf` 規則會在 commit 時改寫位元組，乾淨 clone 後 manifest 的 SHA-256 全部對不上（v2 的 compact manifest 測試也會在 Linux CI 失敗）。這是 T2 才發現的問題，Codex 的 clean-machine 驗證用 overlay 所以沒發現。
+- **兩個 v3 formal 目錄整包納管**（約 3 MB），不是只放摘要：validator 需要每個 manifest 檔，獨立重算需要逐列預測。v2 只納管 13 個精簡檔，其餘 v2 大表與根目錄 `results/*.csv|png` 殘留用 `.gitignore` 排除。
+- `tests/test_core.py` 拆成「研究必要輸入」與「legacy demo 檔（有 demo 模型時才檢查）」；測試數 53 → 54。
+- 乾淨 clone + 全新 `.venv` 跑完 CI 每一步都通過（兩次：T2 後與 T4 後），CI smoke 的 provenance 為 `git_dirty=false`。
+- `step1.py` 已從工作樹刪除（Q3）；PyCaret 舊腳本移到 `legacy/`（附 README）。**Streamlit demo（`app.py`、`utils.py`、`output/`、`reports/`）刻意留在根目錄**：搬走會讓 Streamlit Cloud 的入口、Dockerfile 的 `CMD` 與 devcontainer 失效；改用 README 與 Dockerfile 註解標示為 legacy。
+- **沒有刪除的重複／殘留檔（批次刪除需 Lin 手動處理）**：根目錄與 `reports/` 的 `secom_processed.csv`（與 `data/` 那份相同，`utils.py` 把它們當備援路徑）、`research_v2_smoke/`、`results/research_v2_smoke/`、`results/` 根層 18 個舊 v2／SHAP 檔、`results/research_v3/` 下的舊 smoke 目錄。後三類已被 `.gitignore` 排除，不影響版本控制。
+- v2 最佳組合 10 個 seed 有 5 個選到門檻格點下界 0.05（320 次中 153 次）；已寫入 `docs/independent_audit_zh.md`。
