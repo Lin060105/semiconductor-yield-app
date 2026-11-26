@@ -43,6 +43,7 @@
 - 稿件位置：摘要「indicating worse probability accuracy under temporal shift」；§5.2；§6。
 - 【確認】四窗的 Brier skill 分別是 -2.195、+0.012、-0.056、-0.029（`temporal_test_metrics.csv`）。平均 -0.567 幾乎完全來自窗 0。
 - 【確認】窗 0 選到的是「class_weight 的 logistic、不校準」。class weighting 會刻意把少數類的分數推高，這種分數本來就不是機率：該窗 test 分數中位數 0.137、第 90 百分位 0.643，而實際 fail 率是 3.5%。
+- 勘誤（2026-11-26）：上兩行有三個值進位錯誤。依 CSV，窗 2 的 Brier skill 是 -0.055（-0.05549）、窗 0 test 分數中位數 0.136（0.1363）、第 90 百分位 0.639（0.6394）。稿件已更正；本項結論不變。
 - 【確認】選模規則只看成本，不看校準（`experiments/temporal_protocol.py:220-228`）。所以「選到未校準的候選」是程序設計的結果，不需要任何漂移就會發生。
 - 【確認】另一個來源是盛行率下降：窗 0 的訓練 fail 率 10.5%，test 只有 3.5%（`window_summary.csv`）。
 - 為什麼是問題：稿件把 Brier 變差當成漂移的證據，但資料顯示主因是「程序允許選到非機率分數」。這兩種原因的補救方式完全不同。
