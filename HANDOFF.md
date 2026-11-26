@@ -507,6 +507,8 @@ Q5–Q9 尚未回答，製作時照下表的預設做法進行。
 
 **Fable 5.2 第二批（Opus 做完後）**：判讀 T5 新舊結果的差異、解讀 T6 結果並寫進稿件與報告、最終稿件與報告的數字稽核。
 
+> **2026-11-26 分工變更**：Lin 決定第二批改由 Opus 5.5 執行，不額外付費使用 Fable 5.2（原話：「用opus繼續，我沒買MAX的方案」）。執行紀錄見 8.3；所有方法判斷列在 `docs/batch2_method_decisions_zh.md`，供 Lin 交給外部審查。
+
 ### 8.1 第一批已完成（2026-11-17）
 
 `CLAUDE` 目前除了三個交接檔，還有以下檔案。**T1 複製 `CODEX` 時不可覆蓋它們**（尤其 `docs/manuscript_draft.md` 是修訂版，比 `CODEX` 的新）：
@@ -561,8 +563,29 @@ T1–T6 完成；T7 中屬於 Opus 的 BibTeX 與引用核對完成。全部 com
 4. `docs/project_tutorial.md` 改寫成 v3 口頭報告指南（T7 第 2 步）尚未做，內容屬於結果解讀，留給 Fable。
 5. Fable 完成後，Opus 再做一次 T7 總驗證，把 push 前的變更摘要給 Lin 確認後才 push。
 
+### 8.3 第二批執行紀錄（2026-11-26，Opus 5.5）
+
+上面「交給 Fable 5.2 第二批的事項」第 1–4 項與最終數字稽核都已完成，改由 Opus 5.5 執行（原因見第 8 節開頭的分工變更）。commit 在 `research-v3` 分支，**尚未 push**。每個判斷的理由與審查問題在 `docs/batch2_method_decisions_zh.md`。
+
+| 項目 | 結果 | 證據 |
+| --- | --- | --- |
+| 1. T5 判讀 | 稿件與報告繼續引用原正式目錄；`*_clean` 當存檔佐證。稿件第 8 節新增重跑說明，並明說 calibration intercept／slope 因不可逐位重現而不報告；Limitations 的 dirty worktree 條目已改寫 | `docs/manuscript_draft.md` 第 8 節；決策 D1 |
+| 2. E1–E4 判讀 | 稿件新增 5.6 "Post hoc exploratory analyses"（三張表），摘要不放 E1–E4；4.6、5.2、5.3、表 6.1 註腳、Limitations 同步更新。報告第 7 節改寫為 E1–E4 判讀＋能說／不能說，第 8 節更新狀態，附錄 B 補出處 | 決策 D2–D7 |
+| 2a. 讀正式驗證紀錄的新觀察 | logistic 校準雙胞胎在驗證段完全同分，視窗 0、3 由候選 ID 決定；RF 雙胞胎用不同亂數種子，校準與森林隨機性混在一起。已寫入稿件 5.2、5.6、Limitations 與報告 6.3、7.3 | `temporal_formal/validation_selection.csv`；`experiments/temporal_protocol.py:194`、`:220-228`；決策 D4 |
+| 3. 參考文獻 | 稿件 2.3 節移除無效的 Holm DOI 連結；`references.bib` 兩個 TODO 改為決定：Holm 不列期號與連結（查不到可驗證來源），Zhai 引 arXiv 版 | `docs/references.bib`；決策 D8 |
+| 4. 口頭報告指南 | `docs/project_tutorial.md` 整份改寫為 v3 版 | 決策 D11 |
+| 5. 數字稽核 | 新增 `scripts/audit_report_numbers.py`（只讀）：361 項檢查全部通過，三份文件沒有未涵蓋的小數；故意改錯 3 個數字時都抓得到。順帶修正 3 個既有進位錯誤（視窗 2 Brier skill -0.056→-0.055、視窗 0 分數中位數 0.137→0.136、第 90 百分位 0.643→0.639） | 決策 D9、D10 |
+| 驗證 | `pytest tests/ -q`：65 passed；`flake8 scripts/audit_report_numbers.py`：0 | 本次執行 |
+
+**交給 Opus 的 T7 總驗證**
+
+1. 全套重跑第 6 節 T1 的驗證指令，加上 `.venv\Scripts\python.exe scripts/audit_report_numbers.py`（應為 0 FAIL、0 uncovered）。之後若再修改稿件、報告或指南的數字，要同步更新這支腳本的檢查或 `ALLOWED` 清單。
+2. `docs/review_simulated_zh.md` 第 44–45 行仍是舊的三個數字（第一批的模擬審稿紀錄，刻意不改寫）；push 前決定是否加一行勘誤。
+3. push 前把變更摘要給 Lin 確認。
+
 **需要 Lin 處理的事項**
 
+- 把 `docs/batch2_method_decisions_zh.md` 交給外部審查（ChatGPT），尤其是文末 7 個問題。
 - 需要批次刪除、所以沒有動的檔案（都已被 `.gitignore` 排除或不影響研究）：根目錄與 `reports/` 的 `secom_processed.csv`（與 `data/` 那份相同；`utils.py` 把它們當備援路徑，刪前要先改 `utils.py`）、`research_v2_smoke/`、`results/research_v2_smoke/`、`results/` 根層 18 個舊 v2／SHAP 檔、`results/research_v3/` 下 `smoke`、`temporal_smoke`、`metrics_inference_*`、`claude_smoke_*` 等 smoke 目錄。
 - push 之前：`research-v3` 分支會把 `HANDOFF.md`、`MEMORY.md`、`CLAUDE.md` 等內部筆記一起公開，請確認可以接受。
 
