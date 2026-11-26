@@ -40,7 +40,7 @@ Under severe imbalance, precision-recall analysis is more revealing than ROC ana
 
 Leakage can create overoptimistic scientific claims when preprocessing or model selection accesses held-out information ([Kapoor and Narayanan](https://doi.org/10.1016/j.patter.2023.100804)). The present implementation fits all feature filters, imputation, feature selection, scaling, resampling, calibration, candidate selection, and thresholds within the appropriate training or validation boundary.
 
-Correlated cross-validation results are not treated as independent replicates. The secondary nested-CV comparison uses the corrected resampled approach motivated by [Nadeau and Bengio](https://doi.org/10.1023/A:1024068626366). The chronological primary analysis uses a paired block bootstrap with circular wrap-around, following the dependence-preserving rationale of block resampling introduced by [Künsch](https://doi.org/10.1214/aos/1176347265). Secondary endpoints use Holm's step-down multiplicity correction ([Holm](https://doi.org/10.2307/4615733)).
+Correlated cross-validation results are not treated as independent replicates. The secondary nested-CV comparison uses the corrected resampled approach motivated by [Nadeau and Bengio](https://doi.org/10.1023/A:1024068626366). The chronological primary analysis uses a paired block bootstrap with circular wrap-around, following the dependence-preserving rationale of block resampling introduced by [Künsch](https://doi.org/10.1214/aos/1176347265). Secondary endpoints use Holm's step-down multiplicity correction (Holm, 1979).
 
 ### 2.4 Closest-work comparison
 
@@ -147,7 +147,7 @@ Review rate is ((TP+FP)/n); false alarms per detected fail is (FP/TP); number ne
 
 ### 4.6 Outcomes and statistical analysis
 
-The temporal confirmatory endpoint is cost per 1,000 wafers versus the training-prevalence/no-review baseline. A paired block bootstrap with circular wrap-around uses 2,000 iterations, block length 25, and the 767 unique chronologically ordered test rows; the per-row estimand is the difference in cost between the selected action and no review, so the reported effect is pooled over rows and not an average of window means. Confidence intervals are basic (reverse-percentile) bootstrap intervals and *p*-values come from the centred bootstrap distribution. The block length was fixed in the configuration before the formal run; no block-length sensitivity analysis has been run. Secondary temporal endpoints are Brier score and log loss; Holm correction is applied across them. AP, PR-AUC, recall, precision, calibration diagnostics, and top-fraction metrics are descriptive.
+The temporal confirmatory endpoint is cost per 1,000 wafers versus the training-prevalence/no-review baseline. A paired block bootstrap with circular wrap-around uses 2,000 iterations, block length 25, and the 767 unique chronologically ordered test rows; the per-row estimand is the difference in cost between the selected action and no review, so the reported effect is pooled over rows and not an average of window means. Confidence intervals are basic (reverse-percentile) bootstrap intervals and *p*-values come from the centred bootstrap distribution. The block length was fixed in the configuration before the formal run; a post hoc sensitivity analysis over other block lengths is reported in Section 5.6. Secondary temporal endpoints are Brier score and log loss; Holm correction is applied across them. AP, PR-AUC, recall, precision, calibration diagnostics, and top-fraction metrics are descriptive.
 
 The nested-CV confirmatory endpoint is cost per sample for the selected procedure versus the pre-specified baseline. Corrected resampled paired inference uses the five outer-fold pairs and the variance correction 1/n + mean(n_test/n_train), which equals 0.2 + 0.25 = 0.45 here. AP, recall, Brier skill, and log loss are Holm-adjusted exploratory secondary endpoints. Other metrics are descriptive. Effect estimates are always selected procedure minus comparator.
 
@@ -182,7 +182,7 @@ The review-capacity analysis does not reveal a stable positive-utility region. A
 
 ### 5.2 Temporal calibration and drift
 
-Mean Brier score was 0.0670 compared with 0.0446 for the training-prevalence comparator; mean Brier skill was -0.567. Mean log loss was 0.2819 versus 0.1960. Brier skill by window was -2.195, 0.012, -0.056, and -0.029, so the mean is dominated by window 0. In that window the selected candidate was a class-weighted logistic model without calibration; class weighting inflates minority-class scores by design (median test score 0.137, 90th percentile 0.643, against a test fail rate of 3.5%), and the training fail rate (10.5%) was three times the test rate. In window 1, the only window in which a calibrated candidate was selected, all 200 calibrated test scores lay between 0.068 and 0.126, which illustrates the compression produced by the penalised calibrator. The pooled reliability plot shows large departures from the identity line, particularly in the highest score bin, which consists mainly of window-0 scores.
+Mean Brier score was 0.0670 compared with 0.0446 for the training-prevalence comparator; mean Brier skill was -0.567. Mean log loss was 0.2819 versus 0.1960. Brier skill by window was -2.195, 0.012, -0.055, and -0.029, so the mean is dominated by window 0. In that window the selected candidate was a class-weighted logistic model without calibration; class weighting inflates minority-class scores by design (median test score 0.136, 90th percentile 0.639, against a test fail rate of 3.5%), and the training fail rate (10.5%) was three times the test rate. Its calibrated twin had identical validation cost, false negatives, and AP, because the calibration map preserves the order of the scores (Section 5.6), so the choice between the two was made by the final candidate-ID tie-breaker rather than by any property of the scores. In window 1, the only window in which a calibrated candidate was selected, all 200 calibrated test scores lay between 0.068 and 0.126, which illustrates the compression produced by the penalised calibrator. The pooled reliability plot shows large departures from the identity line, particularly in the highest score bin, which consists mainly of window-0 scores.
 
 ![Temporal calibration](figures/research_v3_temporal_calibration.png)
 
@@ -198,7 +198,7 @@ Test fail prevalence varied from 2.40% to 9.00%. Mean feature population stabili
 | Brier score (secondary) | +0.023388 | [0.004148, 0.038845] | 0.0130 | 0.0260 | Worse; supported as exploratory secondary evidence |
 | Log loss (secondary) | +0.088170 | [-0.002277, 0.152167] | 0.0295 | 0.0295 | Worse direction; CI includes zero |
 
-The primary interval includes zero and the point estimate favors the no-review baseline. The interval excludes cost reductions larger than about 119 units per 1,000 wafers but is compatible with increases of up to about 475; with 35 test fails the analysis cannot establish equivalence, only the absence of evidence for benefit. For log loss, the basic bootstrap CI and bootstrap-derived *p*-value sit on opposite sides of a conventional 0.05 threshold; no binary significance claim is made. The substantive interpretation is that the scores selected by this procedure were not more accurate as probabilities than a constant training-prevalence estimate; Section 5.2 shows that this is driven mainly by one window and by the selection rule.
+The primary interval includes zero and the point estimate favors the no-review baseline. The interval excludes cost reductions larger than about 119 units per 1,000 wafers but is compatible with increases of up to about 475; with 35 test fails the analysis cannot establish equivalence, only the absence of evidence for benefit. For log loss, the basic bootstrap CI and bootstrap-derived *p*-value sit on opposite sides of a conventional 0.05 threshold; no binary significance claim is made. The substantive interpretation is that the scores selected by this procedure were not more accurate as probabilities than a constant training-prevalence estimate; Section 5.2 shows that this is driven mainly by one window and by the selection rule. Section 5.6 reports how these intervals change with the bootstrap block length.
 
 ### 5.4 Random nested-CV secondary analysis
 
@@ -233,6 +233,60 @@ Selection was unstable: random forest was chosen in three outer folds and XGBoos
 
 The secondary random-split analysis therefore supplies hypotheses and descriptive contrasts, not confirmation that the searched procedure outperforms the baseline.
 
+### 5.6 Post hoc exploratory analyses
+
+The four analyses in this subsection were designed after every formal result had been seen, including each window's test outcome, so they are not blinded. To limit selective reporting, their candidates, seeds, block lengths, reported quantities, and the sentence that would describe each outcome were written down before any of them was run (`docs/exploratory_analysis_plan.md`). Seven deviations from that plan are recorded in its Section 8; none changed a candidate, a seed, or a reading rule. The analyses do not modify the confirmatory results in Sections 5.1 to 5.5, report effect sizes and descriptive intervals only, and make no significance claims. All of them were run from clean commits, and their outputs are in `results/research_v3/` directories whose names begin with `exploratory_`.
+
+**E1: fixed candidates.** E1 asks whether re-selecting the candidate in every window contributed to the temporal result. The eight-candidate search was replaced by a single fixed candidate, so that only the threshold was chosen on each validation segment; everything else was unchanged. The two candidates came from defaults that existed before the formal runs: the nested-CV logistic baseline (80 features, no resampling, no calibration) and the default random forest of Section 4.3 with the same settings. The logistic candidate is also the configuration that the formal procedure selected in window 3, which was known when the plan was written.
+
+| Procedure | Pooled TP / FP / FN | Cost/1,000 | Difference vs no review | Descriptive 95% interval | Cost/1,000 in windows 0 / 1 / 2 / 3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Formal selection (Section 5.1) | 2 / 44 / 33 | 4,709.3 | +146.0 | [-118.6, 474.6] | 3,675.0 / 3,175.0 / 9,630.0 / 1,892.2 |
+| Fixed logistic regression | 2 / 29 / 33 | 4,572.4 | +9.1 | [-246.4, 328.6] | 3,675.0 / 3,245.0 / 9,035.0 / 1,892.2 |
+| Fixed random forest | 3 / 54 / 32 | 4,672.8 | +109.5 | [-273.8, 538.5] | 3,010.0 / 3,210.0 / 9,035.0 / 3,191.6 |
+
+*Table 5.6a. E1. All three rows are evaluated on the same 767 test rows, whose no-review cost is 4,563.2 per 1,000 wafers.*
+
+Both fixed candidates had a lower pooled cost than the formal selection, and the fixed logistic candidate was no worse in three of four windows, which meets the pre-written condition for describing the result as consistent with re-selection being one contributor. The difference is small in substance. The fixed logistic candidate detected the same two fails as the formal procedure and differed from it only by 15 fewer false alarms (17 fewer in window 2, 2 more in window 1); two of its three no-worse windows are exact ties, and in window 3 it is the same configuration. Neither fixed candidate cost less than reviewing nothing (+9.1 and +109.5), and both descriptive intervals include zero, so neither result indicates a benefit. In two of the four windows, each fixed candidate's validation-optimal action was to review nothing; the frozen threshold, which lies just above the highest validation score, still flagged one to seven test wafers. Re-selection therefore added false-alarm cost, but it does not explain why so few future fails were detected.
+
+**E2: calibration method.** The sigmoid calibrator in the formal runs is L2-penalised (Section 4.1). E2 refitted both fixed candidates with that calibrator and with an otherwise identical unpenalised logistic calibrator, which gives two models with three calibration choices each.
+
+| Model | Calibration | Median within-window test-score range | Brier skill in windows 0 / 1 / 2 / 3 |
+| --- | --- | ---: | ---: |
+| Logistic regression | None | 0.8918 | -0.151 / -0.526 / -0.161 / -0.029 |
+| Logistic regression | Penalised sigmoid | 0.1412 | 0.018 / -0.012 / -0.012 / 0.049 |
+| Logistic regression | Unpenalised | 0.2240 | 0.024 / -0.022 / -0.021 / 0.068 |
+| Random forest | None | 0.4445 | -0.143 / -0.083 / -0.052 / -0.055 |
+| Random forest | Penalised sigmoid | 0.0925 | 0.009 / 0.001 / -0.006 / 0.011 |
+| Random forest | Unpenalised | 0.3951 | -0.017 / -0.002 / -0.031 / -0.042 |
+
+*Table 5.6b. E2. For a given model, TP / FP / FN were identical under all three calibration choices in every window.*
+
+The penalty compressed the calibrated scores. The median score range under the unpenalised calibrator was 1.59 times that under the penalised calibrator for logistic regression and 4.27 times for the random forest; only the latter reaches the pre-specified factor of 2 for describing the compression as marked. Calibration did not change any decision: for a given model, all three choices produced the same TP / FP / FN in every window. This is expected rather than coincidental. Both calibrators are increasing functions of the raw score, so they keep the order of the validation and test scores, and a threshold chosen among the unique validation scores then flags the same wafers. Calibration did change the probability scale. Uncalibrated scores had negative Brier skill in every window, and both calibrated versions were close to the prevalence comparator. The penalised version had the higher Brier skill in all four random-forest windows and in two of the four logistic windows; this is a description, consistent with shrinkage toward the base rate helping the Brier score when the ranking signal is weak. The penalty therefore affects the probabilities discussed in Section 5.2, but not the decisions or the primary cost endpoint.
+
+The same property explains two features of the formal eight-candidate search, which can be read from its validation records. First, each calibrated logistic candidate had exactly the same validation cost, false negatives, and AP as its uncalibrated twin in every window, so in windows 0 and 3 the uncalibrated twin was chosen by the final candidate-ID tie-breaker. Second, each candidate is fitted with its own random seed (the configured seed plus 100 times the window index plus the candidate index), so a calibrated random forest and its uncalibrated twin are different forests. Because calibration cannot change which validation wafers are flagged, any difference in their validation cost comes from the different seeds. For example, the random forest with class weight and sigmoid calibration selected in window 1 had a validation cost of 448, while its uncalibrated twin had 553.
+
+**E3: shuffled row order.** Table 6.1 lists four differences between the protocols besides the split. E3 removes only the chronological order: before windowing, the rows were permuted with each of 20 pre-specified seeds, and the window sizes, cost, review cap, comparator, eight candidates, and threshold rule were left as in the primary protocol. Each window therefore became a random partition of the data. As a check that the shuffle removed the drift, the mean feature PSI of the shuffled test windows ranged from 0.051 to 0.084, against 0.534 to 0.804 in chronological order.
+
+With shuffled order, the procedure cost less than no review in all 20 runs. The pooled difference ranged from -2,245.1 to -565.8 units per 1,000 wafers (median -1,181.9; quartiles -1,533.2 and -937.7), and the chronological result (+146.0) was higher than all 20. This meets the pre-written condition for describing the result as consistent with chronological structure being one reason for the poor temporal result. Two features limit the comparison. First, the 20 runs use the same 1,567 rows and overlap heavily, so they are not independent replicates and no test is performed. Second, shuffling changes prevalence as well as order. The evaluated rows had a fail prevalence of 4.8% to 7.6% (no-review cost 4,824.0 to 7,561.9 per 1,000 wafers) against 4.6% in chronological order, and the shuffled training segments had fail rates of 5.0% to 8.4%, whereas the chronological training fail rate fell from 10.5% to 6.8% and exceeded the test fail rate in three of four windows. A higher prevalence makes review easier to justify under the break-even condition of Section 4.5. As a descriptive adjustment that was not pre-specified, the fail rate among reviewed wafers divided by the fail rate among all evaluated wafers was 1.50 to 2.95 in the shuffled runs (median 2.09) and 0.95 in chronological order. The contrast is therefore not explained by the prevalence level alone. E3 cannot, however, separate prevalence shift from feature drift, and in the shuffled design the training data can come from later dates than the test data, as in random cross-validation.
+
+**E4: bootstrap block length.** The primary inference of Section 5.3 was recomputed from the formal test predictions with block lengths of 1, 5, 10, 25, 50, and 100 rows.
+
+| Block length | Cost/1,000: 95% CI | Raw *p* | Brier: 95% CI | Holm *p* | Log loss: 95% CI | Holm *p* |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | [-164.3, 584.1] | 0.4458 | [0.0135, 0.0327] | 0.0010 | [0.0392, 0.1318] | 0.0020 |
+| 5 | [-164.3, 538.7] | 0.4078 | [0.0082, 0.0362] | 0.0040 | [0.0120, 0.1443] | 0.0150 |
+| 10 | [-146.3, 529.3] | 0.4018 | [0.0053, 0.0380] | 0.0120 | [0.0039, 0.1506] | 0.0215 |
+| 25 (pre-specified) | [-118.6, 474.6] | 0.3413 | [0.0041, 0.0388] | 0.0260 | [-0.0023, 0.1522] | 0.0295 |
+| 50 | [-118.6, 447.2] | 0.3123 | [-0.0010, 0.0421] | 0.0580 | [-0.0147, 0.1591] | 0.0580 |
+| 100 | [-100.4, 401.6] | 0.2519 | [-0.0054, 0.0447] | 0.1009 | [-0.0170, 0.1615] | 0.1009 |
+
+*Table 5.6c. E4. The effect estimates do not depend on the block length (+146.023, +0.023388, and +0.088170). At block length 25 the log-loss upper limit is 0.152179 rather than the 0.152167 in Table 5.3: the inference code now orders rows with identical timestamps by source row, which changes only this value.*
+
+The primary interval included zero at every block length, which meets the pre-written condition for describing the primary conclusion as insensitive to the block length. The two secondary endpoints were more sensitive. The Brier-score interval excluded zero for block lengths up to 25 but not at 50 or 100, and the log-loss interval excluded zero only for block lengths up to 10. Section 5.3 remains based on the pre-specified length of 25, but its exploratory secondary statement about the Brier score depends on how much serial dependence is assumed.
+
+Taken together, and without any significance claim, the four analyses fit the following reading. Re-selection in every window added false-alarm cost but does not account for the missing detections (E1). The penalised calibrator changed the probability scale but not the decisions (E2). Under the same cost, cap, and candidates, random ordering produced cost reductions that chronological ordering did not (E3). The primary conclusion does not depend on the block length (E4). None of the analyses identifies why the chronological signal was weak, and none changes the confirmatory results.
+
 ## 6. Discussion
 
 The primary finding is failure to demonstrate temporal cost benefit: only 2 of 35 future fails are detected, the selected scores are not usable as probabilities, and model and threshold choices change across windows. Random nested-CV shows favourable descriptive directions, but the two protocols differ in more than split design (Table 6.1), so the difference between them cannot be attributed to chronological ordering alone.
@@ -245,7 +299,7 @@ The primary finding is failure to demonstrate temporal cost benefit: only 2 of 3
 | Comparator | No review | Fixed logistic regression |
 | Candidates | 8 | 56 |
 
-*Table 6.1. Differences between the two protocols.* Separating these factors requires a random-split run under the temporal cost, cap, and search space, which has not been performed.
+*Table 6.1. Differences between the two protocols.* Separating these factors requires a random-split run under the temporal cost, cap, and search space. The post hoc E3 analysis (Section 5.6) is such a run: under random order the procedure cost less than no review in all 20 shuffles. That contrast is consistent with chronological structure contributing to the temporal result, but it is descriptive and does not separate prevalence shift from feature drift.
 
 The result does not imply that all SECOM modelling is futile. Temporal AP and top-20% lift are above their random-ranking references in two of four windows, suggesting ordering information that is present but not consistent over time. It does imply that ranking, probability estimation, and action selection must not be conflated. A score can rank better than random while being poorly calibrated, and a validation-optimal threshold can fail when prevalence and feature distributions move.
 
@@ -258,10 +312,12 @@ Nested-CV remains useful as a secondary diagnostic. It shows that the full selec
 - SECOM is one small public dataset with 104 fails and no external product, tool, chamber, recipe, or fab validation.
 - The four temporal windows contain only 4 to 18 fails each; threshold metrics are discrete and unstable. Validation segments contain 6 to 18 fails, so threshold and candidate selection are themselves noisy.
 - The temporal and nested-CV protocols differ in cost function, review cap, comparator, and search space as well as split design; their results are not a controlled comparison.
-- The sigmoid calibrator is L2-penalised and fitted to raw scores; an unpenalised calibrator was not evaluated.
-- Candidate selection ignores calibration, so the secondary Brier and log-loss endpoints partly measure the selection rule rather than temporal shift.
+- The sigmoid calibrator is L2-penalised and fitted to raw scores. A post hoc comparison with an unpenalised calibrator (Section 5.6, E2) found identical decisions but different probability scales; it covered two fixed candidates, not the full search.
+- Candidate selection ignores calibration, so the secondary Brier and log-loss endpoints partly measure the selection rule rather than temporal shift. Calibrated logistic candidates tie exactly with their uncalibrated twins and are separated only by candidate ID.
+- In the temporal search, calibrated and uncalibrated random-forest candidates receive different random seeds, so the contrast between them mixes calibration with forest randomness.
 - The temporal test model is fitted on the training segment only and is not refitted on training plus validation data.
-- The bootstrap block length (25) is a pre-specified assumption without a sensitivity analysis.
+- The bootstrap block length (25) is a pre-specified assumption. A post hoc sensitivity analysis (Section 5.6, E4) left the primary conclusion unchanged, but the Brier-score interval included zero at block lengths of 50 and 100.
+- The analyses in Section 5.6 were designed after the formal results were seen. Their specifications were fixed before they were run, but they are not blinded and carry no confirmatory weight.
 - The released features are anonymous. Feature importance or attribution cannot establish physical or causal root cause.
 - Timestamps provide order but not the full operational context needed to diagnose why drift occurred.
 - The temporal cost coefficients and 20% review cap are scenario assumptions, not approved manufacturing economics.
@@ -269,14 +325,16 @@ Nested-CV remains useful as a secondary diagnostic. It shows that the full selec
 - The five outer folds provide low-power corrected inference and only one repeated-CV cycle.
 - PSI can flag distribution change but does not identify causal mechanisms or guarantee performance degradation.
 - Pooled calibration combines candidates selected in different windows; it is a workflow-level diagnostic, not a calibration curve for one fixed model.
-- The formal runs record a dirty Git worktree. Exact configurations, environment packages, raw-data hashes, output manifests, and the run commit SHA are preserved, but a clean-tag rerun would strengthen archival reproducibility.
+- The formal runs record a dirty Git worktree. Exact configurations, environment packages, raw-data hashes, output manifests, and the run commit SHA are preserved, and a later rerun from clean commits reproduced every reported value (Section 8), but the formal directories themselves still carry the dirty flag.
 - Formal SHAP results are not currently present, and this manuscript does not report SHAP rankings. Even if added later, anonymous-feature SHAP values would be model associations rather than causal evidence.
 
 ## 8. Reproducibility and Artifact Boundaries
 
 The primary formal outputs are in `results/research_v3/temporal_formal/`; secondary outputs are in `results/research_v3/formal/`. Each directory contains a resolved configuration, full run provenance, and a SHA-256 output manifest. The temporal resolved-config hash is `2b289979493f1938c683ed4bec9f37e09991c8919330defa249b7c34a230dff1`; the nested-CV hash is `1a375635c060bb35827429dae6f4d06478148524e2953290dbeacd2b87a3e778`. Both formal runs record Git SHA `0f5af2c1c66c7349a14a1b2742806b2b7d43d647`. They were executed on CPython 3.9.25 with scikit-learn 1.2.2, imbalanced-learn 0.10.1, XGBoost 1.7.6, NumPy 1.23.5, pandas 1.5.3, and SciPy 1.10.1; the full package list is in each `run_provenance.json`. The temporal run took about 2 minutes and the nested-CV run about 2 hours on a 16-thread desktop CPU.
 
-Manuscript figures are generated outside the formal directories by `scripts/generate_research_v3_manuscript_assets.py`, which validates both manifests before reading any CSV. `docs/research_v3_verified_results_summary.md` is a generated audit digest. Legacy Streamlit/PyCaret artifacts and research_v2 values are not used in this manuscript.
+Both protocols were rerun from clean commits (`97881b8` for the temporal protocol and `ba66933` for nested-CV; `git_dirty=false`) in the same environment, with configurations that differ from the formal ones only in the output directory. The outputs are in `results/research_v3/temporal_formal_clean/` and `results/research_v3/formal_clean/`. Every value reported in this manuscript was reproduced exactly, including all endpoint effects, intervals, *p*-values, and the per-window and per-fold selections and counts. The remaining differences were of two kinds. Random-forest and gradient-boosting scores differed by at most about 1e-16, because the trees' outputs are summed across threads in a non-fixed order. The calibration intercept and slope, which the pipeline refits on nearly constant test scores, changed by about 1e-5 in temporal window 1, and for nested fold 0 the fit did not converge in the rerun. These two calibration diagnostics are therefore not reported. The original formal directories remain the cited source, because the tables, figures, and post hoc comparisons were generated from them and every reported value is identical in the reruns; the clean directories serve as an archival confirmation.
+
+Manuscript figures are generated outside the formal directories by `scripts/generate_research_v3_manuscript_assets.py`, which validates both manifests before reading any CSV. `docs/research_v3_verified_results_summary.md` is a generated audit digest. The values in Section 5.6 are tabulated from the exploratory directories by `scripts/summarize_exploratory_results.py` in `docs/exploratory_results_summary.md`. Legacy Streamlit/PyCaret artifacts and research_v2 values are not used in this manuscript.
 
 ## 9. Conclusion
 
