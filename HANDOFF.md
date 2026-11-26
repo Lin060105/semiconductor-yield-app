@@ -589,6 +589,24 @@ T1–T6 完成；T7 中屬於 Opus 的 BibTeX 與引用核對完成。全部 com
 - 需要批次刪除、所以沒有動的檔案（都已被 `.gitignore` 排除或不影響研究）：根目錄與 `reports/` 的 `secom_processed.csv`（與 `data/` 那份相同；`utils.py` 把它們當備援路徑，刪前要先改 `utils.py`）、`research_v2_smoke/`、`results/research_v2_smoke/`、`results/` 根層 18 個舊 v2／SHAP 檔、`results/research_v3/` 下 `smoke`、`temporal_smoke`、`metrics_inference_*`、`claude_smoke_*` 等 smoke 目錄。
 - push 之前：`research-v3` 分支會把 `HANDOFF.md`、`MEMORY.md`、`CLAUDE.md` 等內部筆記一起公開，請確認可以接受。
 
+### 8.4 T7 總驗證（2026-11-26，Opus 5.5）
+
+第二批完成後重新驗證兩輪，全部通過。**尚未 push**，等 Lin 看過變更摘要。
+
+| 檢查 | 第一輪（工作目錄） | 第二輪（乾淨 clone＋全新 `.venv`） |
+| --- | --- | --- |
+| `verify_secom_data.py` | 通過 | 通過 |
+| `pytest tests/ -q` | 65 passed | 65 passed |
+| `flake8 experiments`＋5 支新腳本 | 0 | 0 |
+| 31 個結果目錄的 validator | 31 通過 | 31 通過 |
+| `independent_recompute_v3.py .` | 1 項差異（已知：A4 前的 log loss 上界） | 同左 |
+| `summarize_exploratory_results.py` 重新產生 | 與 commit 版相同 | 內容相同（只差換行：`docs/` 依 `.gitattributes` 以 LF 存放，腳本在 Windows 寫出 CRLF） |
+| `audit_report_numbers.py` | 361／361，0 未涵蓋 | 361／361，0 未涵蓋 |
+
+- 另外用一支不共用第二批程式的腳本，重算稿件 5.2、5.6 新增的數字（E1–E4 三張表、雙胞胎同分、種子公式、E3 盛行率與比值、三個進位更正），全部吻合。
+- 8.3「交給 Opus 的 T7 總驗證」第 2 項的決定：`docs/review_simulated_zh.md` 加一行勘誤，原文不改寫。那三個值標為【確認】，公開後會誤導讀者。
+- `independent_recompute_v3.py` 必須傳專案根目錄當參數（`python -B scripts/independent_recompute_v3.py .`）。
+
 ## 附：本次沒有讀到的內容總表
 
 - `venv/`（18,942 檔，第三方套件）、兩個 `.git/` 的內部物件。
