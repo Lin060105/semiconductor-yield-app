@@ -127,3 +127,7 @@
 4. **`run_metadata.csv` 的種子欄只在有設定種子時出現。** 計畫說要多一欄記錄種子；為了讓「沒有這個鍵時行為完全不變」也適用於輸出格式，正式與 E1／E2 的 `run_metadata.csv` 不多出空欄。
 5. **E2 的輸出目錄名稱**：`<model>` 用 `logistic`／`rf`，即 `exploratory_calibration_logistic_sigmoid`、`exploratory_calibration_logistic_platt_unpenalized`、`exploratory_calibration_rf_sigmoid`、`exploratory_calibration_rf_platt_unpenalized`。設定檔由 E1 的設定檔只改 `project`、`calibration_methods`、`outputs` 產生（`config_temporal_calibration_*.yaml`）。
 6. **scikit-learn 1.2.2 接受 `penalty=None`**（以 `-W error::FutureWarning` 確認沒有棄用警告），所以照原規格實作，沒有改用 `penalty="none"`。
+
+以下在執行**期間**發生（2026-11-26）：
+
+7. **E3 第一批在種子 11 中途崩潰，種子 11–20 分兩次執行。** 第一批在同一個 Python 行程中依序執行；種子 1–10 正常完成（commit `cab58a9`，`git_dirty=false`，validator 通過），種子 11 剛開始就因 matplotlib 預設的 Tk 後端在非主執行緒回收物件而崩潰（`Tcl_AsyncDelete: async handler deleted by the wrong thread`，行程結束碼 3），12–20 沒有執行。處理方式：(a) 失敗的種子 11 目錄改名為 `results/research_v3/exploratory_shuffled_order/seed_11_failed_attempt_1/`，保留當時寫出的 `resolved_config.yaml` 與完整執行紀錄 `e3_batch_log_attempt_1.txt`，沒有刪除；(b) `scripts/run_exploratory_shuffled_order.py` 改用不需視窗系統的 `Agg` 後端，並加上 `--seeds` 只補跑預先列出的種子；(c) 以修正後的 commit 執行種子 11–20。後端只影響畫圖，不影響任何計算；種子 1–10 與 11–20 的 `run_provenance.json` 因此記錄不同的 git SHA，兩者之間只差這支執行腳本與本文件。種子清單、設定與其他規格都沒有改變。

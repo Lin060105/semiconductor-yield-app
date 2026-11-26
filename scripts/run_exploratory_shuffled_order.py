@@ -16,6 +16,14 @@ import sys
 import traceback
 from pathlib import Path
 
+import matplotlib
+
+# Many runs share one process here. With the default Tk backend on Windows the
+# first batch crashed at seed 11 ("Tcl_AsyncDelete: async handler deleted by the
+# wrong thread"); the non-interactive Agg backend only writes files and has no
+# GUI thread. Set it before experiments imports pyplot.
+matplotlib.use("Agg")
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
@@ -33,9 +41,20 @@ def seed_config(base_config, seed):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="E3 shuffled-order temporal control.")
     parser.add_argument("--config", default=str(REPO_ROOT / "config_temporal_shuffled_order.yaml"))
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        help="Run only these seeds (each must be listed in the config), e.g. to finish an interrupted batch.",
+    )
     args = parser.parse_args(argv)
     base_config = load_config(args.config)
     seeds = base_config["exploratory"]["placebo_shuffle_seeds"]
+    if args.seeds:
+        unknown = sorted(set(args.seeds) - set(seeds))
+        if unknown:
+            raise SystemExit(f"Seeds not in the pre-specified list: {unknown}")
+        seeds = [seed for seed in seeds if seed in set(args.seeds)]
     failures = []
     for seed in seeds:
         print(f"[E3 seed {seed}] starting")
