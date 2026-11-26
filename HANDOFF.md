@@ -471,8 +471,18 @@ Legacy demo（不是研究流程）：`pip install -r requirements-legacy.txt` �
 - **Q3 已答**：「留存 git 即可」。【Lin 已確認此解讀】第一代的捏造內容不需要從 GitHub 下架或改寫歷史，保留在 git 歷史裡就好；`CLAUDE` 的工作目錄中則不再保留 `step1.py` 這類含寫死數值的腳本（從工作樹移除，歷史仍查得到），對外文件不引用它們。T4 第 1 步因此改為：`step1.py` 不移入 `legacy/`，直接從工作樹移除（一次刪一個檔）。
 - **Q4 已答**：允許 commit 與 push。→ T2、T5 不必再逐次徵求同意；每批 commit 前仍先列出清單。因為 remote 是公開 repo，**push 放在 T7 總驗證通過之後一次進行**，push 前把將要公開的變更摘要給 Lin 看一眼。仍然禁止 force push、改寫歷史，且不執行 `scripts/scheduled_push.ps1`。
 - Lin 同時說明：回答這些問題不代表開始製作，目前仍只做規劃。
+- **2026-11-26：其餘決定全部交給 Claude**（Lin：「全部都你來決定，我根本不了解這個專題」）。Claude（Opus 5.5）的決定：
+  - Q5：維持繁體中文 Markdown 報告＋英文 Markdown 稿。沒有交付對象與期限（Q1），轉 Word／簡報等真的需要時再做。
+  - Q6：這一輪不加第二個資料集，列為 future work。它是期刊等級最大的缺口（`docs/project_report_zh.md` 第 8、9 節），但等於一個新研究；Lin 讀懂現有結果之前擴大範圍，只會更難掌握。
+  - Q7：Streamlit demo 維持 T4 的處理（留在根目錄，標明與研究無關）。
+  - Q8：沿用同一個 repo，研究版在 `research-v3` 分支（已 push）。
+  - Q9：已確認可用。`.venv` 以 `D:\anaconda3\envs\semiconductor_env`（CPython 3.9.25）建立，T7 兩輪驗證都通過。
+  - 外部審查：仍然要做（Lin 的全域規則是 Claude 的產出都交給 ChatGPT 檢查）。Lin 只負責把 `docs/batch2_method_decisions_zh.md`、`docs/manuscript_draft.md`、`docs/exploratory_results_summary.md` 交給 ChatGPT，再把回覆貼回來；逐條核對、修改、重跑稽核由 Claude 做，說錯的意見不照改。
+  - 合併進 `main`：外部審查的修改完成後再合併，避免公開兩次。`main` 是 `research-v3` 的祖先，可以 fast-forward。demo 相關檔案在兩個分支間只有顯示文字與註解的差異，外加 `app.py` 多一個說明框、刪掉一行沒用到的 `import os`；`requirements.txt` 改為引用 `requirements-legacy.txt`，套件版本與 `main` 相同，只少了 pytest、flake8，多了 PyYAML、imbalanced-learn。Streamlit Cloud 的部署設定沒有查證，合併後要確認 demo 仍能啟動。
+  - 8.3 節列給 Lin 的手動批次刪除：不做。那些檔都被 `.gitignore` 排除、不影響研究，刪除又需要批次操作。
+  - Q1 的交付對象是 Lin 本人，而 Lin 表示還不了解專題，所以之後的工作以「讓 Lin 讀得懂、講得出來」為優先。
 
-Q5–Q9 尚未回答，製作時照下表的預設做法進行。
+Q5–Q9 已在 2026-11-26 交給 Claude 決定（見上一項）；下表保留原始問題與預設做法。
 
 ### 7.1 問題總表
 
