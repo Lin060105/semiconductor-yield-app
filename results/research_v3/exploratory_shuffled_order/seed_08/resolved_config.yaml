@@ -1,0 +1,208 @@
+compatibility:
+  known_strategies:
+  - no_resampling
+  - smote
+  - adasyn
+  - class_weight
+  model_strategy:
+    balanced_random_forest:
+    - no_resampling
+    catboost:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    easy_ensemble:
+    - no_resampling
+    isolation_forest:
+    - no_resampling
+    lightgbm:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    logistic_regression:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    random_forest:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+    xgboost:
+    - no_resampling
+    - smote
+    - adasyn
+    - class_weight
+data:
+  expected_feature_count: 590
+  metadata_path: data/secom_metadata.yaml
+  raw_features_path: data/secom_features.txt
+  raw_labels_path: data/secom_labels.txt
+  source: raw_secom
+  target_column: label
+  verify_sha256: true
+exploratory:
+  placebo_shuffle_seeds:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+outputs:
+  results_dir: results/research_v3/exploratory_shuffled_order/seed_08
+project:
+  analysis_class: exploratory
+  description: Post hoc exploratory shuffled-order temporal control (E3)
+  name: semiconductor_yield_research
+  protocol_version: research_v3_temporal_exploratory_shuffled_order
+reporting:
+  bootstrap:
+    confidence: 0.95
+    n_iterations: 2000
+    random_state: 123
+  endpoints:
+    exploratory:
+    - claim_class: descriptive
+      direction: maximize
+      metric: average_precision
+    - claim_class: descriptive
+      direction: maximize
+      metric: pr_auc
+    - claim_class: descriptive
+      direction: maximize
+      metric: recall
+    - claim_class: descriptive
+      direction: maximize
+      metric: precision
+    - claim_class: descriptive
+      direction: maximize
+      metric: brier_skill_score
+    - claim_class: descriptive
+      direction: minimize
+      metric: calibration_intercept
+    - claim_class: descriptive
+      direction: maximize
+      metric: calibration_slope
+    - claim_class: descriptive
+      direction: maximize
+      metric: recall_at_top_20_percent
+    primary:
+      claim_class: confirmatory
+      direction: minimize
+      metric: cost_per_1000_wafers
+    secondary:
+    - claim_class: exploratory
+      direction: minimize
+      metric: brier_score
+    - claim_class: exploratory
+      direction: minimize
+      metric: log_loss
+  inference:
+    block_length: 25
+    confidence: 0.95
+    method: paired_moving_block_bootstrap
+    n_iterations: 2000
+    random_state: 123
+    secondary_correction: holm
+runtime:
+  n_jobs: -1
+  random_state: 2026
+search_space:
+  calibration_methods:
+  - none
+  - sigmoid
+  feature_selection_k:
+  - 80
+  models:
+    logistic_regression:
+      hyperparameters:
+      - C: 1.0
+        solver: liblinear
+      strategies:
+      - no_resampling
+      - class_weight
+    random_forest:
+      hyperparameters:
+      - max_depth: 10
+        min_samples_leaf: 2
+        n_estimators: 120
+      strategies:
+      - no_resampling
+      - class_weight
+selection:
+  max_review_rate: 0.2
+  primary_metric: cost_per_1000_wafers
+  thresholds:
+    include_no_positive: true
+    method: unique_scores
+  utility:
+    escape_cost: 100
+    overkill_cost: 5
+    review_cost: 2
+sensitivity:
+  cost_scenarios:
+  - escape_cost: 100
+    name: default
+    overkill_cost: 5
+    review_cost: 2
+  - escape_cost: 50
+    name: lower_escape
+    overkill_cost: 5
+    review_cost: 2
+  - escape_cost: 200
+    name: higher_escape
+    overkill_cost: 5
+    review_cost: 2
+  - escape_cost: 100
+    name: higher_review
+    overkill_cost: 5
+    review_cost: 10
+  - escape_cost: 100
+    name: higher_overkill
+    overkill_cost: 20
+    review_cost: 2
+  prevalences:
+  - 0.03
+  - 0.0664
+  - 0.1
+  - 0.15
+  review_capacities:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.5
+  - 1.0
+temporal_split:
+  calibration:
+    n_splits: 3
+    random_state: 4100
+    shuffle: true
+  include_partial_test: true
+  initial_train_rows: 600
+  max_windows: 4
+  min_test_rows: 100
+  placebo_shuffle_seed: 8
+  step_rows: 200
+  strategy: expanding_window
+  test_rows: 200
+  validation_rows: 200

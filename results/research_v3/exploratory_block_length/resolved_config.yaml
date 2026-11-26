@@ -1,0 +1,73 @@
+block_lengths:
+- 1
+- 5
+- 10
+- 25
+- 50
+- 100
+data:
+  expected_feature_count: 590
+  metadata_path: data/secom_metadata.yaml
+  raw_features_path: data/secom_features.txt
+  raw_labels_path: data/secom_labels.txt
+  source: raw_secom
+  target_column: label
+  verify_sha256: true
+outputs:
+  results_dir: results/research_v3/exploratory_block_length
+project:
+  analysis_class: exploratory
+  description: Post hoc exploratory bootstrap block-length sensitivity (E4)
+  name: semiconductor_yield_research
+  protocol_version: research_v3_temporal_exploratory_block_length
+source:
+  results_dir: results/research_v3/temporal_formal
+source_reporting:
+  bootstrap:
+    confidence: 0.95
+    n_iterations: 2000
+    random_state: 123
+  endpoints:
+    exploratory:
+    - claim_class: descriptive
+      direction: maximize
+      metric: average_precision
+    - claim_class: descriptive
+      direction: maximize
+      metric: pr_auc
+    - claim_class: descriptive
+      direction: maximize
+      metric: recall
+    - claim_class: descriptive
+      direction: maximize
+      metric: precision
+    - claim_class: descriptive
+      direction: maximize
+      metric: brier_skill_score
+    - claim_class: descriptive
+      direction: minimize
+      metric: calibration_intercept
+    - claim_class: descriptive
+      direction: maximize
+      metric: calibration_slope
+    - claim_class: descriptive
+      direction: maximize
+      metric: recall_at_top_20_percent
+    primary:
+      claim_class: confirmatory
+      direction: minimize
+      metric: cost_per_1000_wafers
+    secondary:
+    - claim_class: exploratory
+      direction: minimize
+      metric: brier_score
+    - claim_class: exploratory
+      direction: minimize
+      metric: log_loss
+  inference:
+    block_length: 25
+    confidence: 0.95
+    method: paired_moving_block_bootstrap
+    n_iterations: 2000
+    random_state: 123
+    secondary_correction: holm

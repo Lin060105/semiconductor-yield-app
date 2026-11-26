@@ -1,0 +1,78 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 5408,
+      "path": "aggregate_metrics.csv",
+      "sha256": "0b479816f6bfe8db06410463e761b8fa695bd5574aefcd3ed79e753e6155cefb"
+    },
+    {
+      "bytes": 7525,
+      "path": "capacity_utility_curve.csv",
+      "sha256": "fb9c01ad33d64b51ec69e38621cb7b8e606998b6920901ef2744449cf2af64f4"
+    },
+    {
+      "bytes": 133752,
+      "path": "capacity_utility_curve.png",
+      "sha256": "d970ad890e44c5d61a1b5798f036f00cf4afb6a0bc467e928685a719433da32c"
+    },
+    {
+      "bytes": 9171,
+      "path": "cost_threshold_sensitivity.csv",
+      "sha256": "a83dbf9402d9d3d825519e6a0439d565b190a756b71c5cbb30b18240a66ede86"
+    },
+    {
+      "bytes": 658033,
+      "path": "feature_drift.csv",
+      "sha256": "52525dafeae016132679ea2b211270e6fd42b2fbd7a68ceccf3d5c77b7978d0e"
+    },
+    {
+      "bytes": 4168,
+      "path": "resolved_config.yaml",
+      "sha256": "c377967e8b3c95fa2761fa3df56772561190902a281dc7c9b849d98b2008638e"
+    },
+    {
+      "bytes": 583,
+      "path": "run_metadata.csv",
+      "sha256": "0846bf07bad36231169257bcd8f3077655fc6d8d7a171e7ce239e9059a7b6ee4"
+    },
+    {
+      "bytes": 5628,
+      "path": "run_provenance.json",
+      "sha256": "68885cce46da15c1fbd6500c3a40127feda4bc185ebb86c5fb15dcc5aa744931"
+    },
+    {
+      "bytes": 149480,
+      "path": "sensitivity_analysis.csv",
+      "sha256": "65bef537a3ac586cd331bea924dd76306c7072a243f3d07d946a4d047e5897c6"
+    },
+    {
+      "bytes": 1491,
+      "path": "statistical_inference.csv",
+      "sha256": "d05539a89ed842a3f99f0c15ca215c3c022ea4405a7828598fa4a142d86ff2d2"
+    },
+    {
+      "bytes": 4200,
+      "path": "temporal_test_metrics.csv",
+      "sha256": "0f7c0daeb2a770f696f7ef5cc49c218d06265de39f372b9c0003c23fc41eaa4a"
+    },
+    {
+      "bytes": 152394,
+      "path": "temporal_test_predictions.csv",
+      "sha256": "783d87003460be7a23ba9bf9e3827c17cf4df52f22bd40300613fde248d3bf39"
+    },
+    {
+      "bytes": 22826,
+      "path": "validation_selection.csv",
+      "sha256": "0645cb916ab209952aab2c1ee39df1aca80765bfb4164360b63828eeb4370e2c"
+    },
+    {
+      "bytes": 2338,
+      "path": "window_summary.csv",
+      "sha256": "00d10c6b9a64a29f85f97a854155ebe620e09f9d24d4de185a0eed49d4752f41"
+    }
+  ],
+  "generated_at_utc": "2026-11-26T01:08:55.472523+00:00",
+  "manifest_self_included": false,
+  "schema_version": 1
+}

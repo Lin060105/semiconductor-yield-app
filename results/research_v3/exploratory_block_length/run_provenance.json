@@ -1,0 +1,258 @@
+{
+  "config": {
+    "path": "resolved_config.yaml",
+    "sha256": "36c808bbe9d5e9ca2c4f3d6ad5bf4f9b0a29851b6e58b3d51294d679d98697bc"
+  },
+  "git": {
+    "available": true,
+    "dirty": false,
+    "sha": "cab58a9be4b6f5a6a3be8faf88fe9d43e09fd3e6",
+    "status_porcelain": []
+  },
+  "packages": [
+    {
+      "name": "catboost",
+      "version": "1.2.2"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6"
+    },
+    {
+      "name": "contourpy",
+      "version": "1.3.0"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1"
+    },
+    {
+      "name": "exceptiongroup",
+      "version": "1.3.1"
+    },
+    {
+      "name": "flake8",
+      "version": "6.1.0"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.60.2"
+    },
+    {
+      "name": "graphviz",
+      "version": "0.21"
+    },
+    {
+      "name": "imbalanced-learn",
+      "version": "0.10.1"
+    },
+    {
+      "name": "importlib_resources",
+      "version": "6.5.2"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0"
+    },
+    {
+      "name": "joblib",
+      "version": "1.2.0"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.4.7"
+    },
+    {
+      "name": "lightgbm",
+      "version": "3.3.5"
+    },
+    {
+      "name": "llvmlite",
+      "version": "0.43.0"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.7.5"
+    },
+    {
+      "name": "mccabe",
+      "version": "0.7.0"
+    },
+    {
+      "name": "narwhals",
+      "version": "2.21.0"
+    },
+    {
+      "name": "numba",
+      "version": "0.60.0"
+    },
+    {
+      "name": "numpy",
+      "version": "1.23.5"
+    },
+    {
+      "name": "packaging",
+      "version": "26.2"
+    },
+    {
+      "name": "pandas",
+      "version": "1.5.3"
+    },
+    {
+      "name": "pillow",
+      "version": "11.3.0"
+    },
+    {
+      "name": "pip",
+      "version": "23.0.1"
+    },
+    {
+      "name": "plotly",
+      "version": "6.9.0"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0"
+    },
+    {
+      "name": "pycodestyle",
+      "version": "2.11.1"
+    },
+    {
+      "name": "pyflakes",
+      "version": "3.1.0"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.2"
+    },
+    {
+      "name": "pytest",
+      "version": "7.4.4"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0"
+    },
+    {
+      "name": "pytz",
+      "version": "2026.2"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.1"
+    },
+    {
+      "name": "scikit-learn",
+      "version": "1.2.2"
+    },
+    {
+      "name": "scipy",
+      "version": "1.10.1"
+    },
+    {
+      "name": "setuptools",
+      "version": "79.0.1"
+    },
+    {
+      "name": "shap",
+      "version": "0.41.0"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0"
+    },
+    {
+      "name": "slicer",
+      "version": "0.0.7"
+    },
+    {
+      "name": "threadpoolctl",
+      "version": "3.6.0"
+    },
+    {
+      "name": "tomli",
+      "version": "2.4.1"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.68.4"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "wheel",
+      "version": "0.47.0"
+    },
+    {
+      "name": "xgboost",
+      "version": "1.7.6"
+    },
+    {
+      "name": "zipp",
+      "version": "3.23.1"
+    }
+  ],
+  "protocol": "exploratory_block_length_sensitivity",
+  "python": {
+    "executable": "D:\\ai\u64cd\u4f5c\u5c08\u984c\\AutoML_Semiconductor_Yield_forClaude\\.venv\\Scripts\\python.exe",
+    "implementation": "CPython",
+    "version": "3.9.25"
+  },
+  "raw_data": [
+    {
+      "bytes": 5389983,
+      "path": "data/secom_features.txt",
+      "role": "features",
+      "sha256": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+      "source_name": "secom.data",
+      "variant": "official_crlf",
+      "verified": true
+    },
+    {
+      "bytes": 40638,
+      "path": "data/secom_labels.txt",
+      "role": "labels",
+      "sha256": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03",
+      "source_name": "secom_labels.data",
+      "variant": "official_crlf",
+      "verified": true
+    }
+  ],
+  "run_metadata": {
+    "analysis_class": "exploratory",
+    "block_lengths": "1 5 10 25 50 100",
+    "config_sha256": "36c808bbe9d5e9ca2c4f3d6ad5bf4f9b0a29851b6e58b3d51294d679d98697bc",
+    "configured_block_length": 25,
+    "git_dirty": false,
+    "git_sha": "cab58a9be4b6f5a6a3be8faf88fe9d43e09fd3e6",
+    "max_abs_diff_vs_source_brier_score": 8.673617379884035e-17,
+    "max_abs_diff_vs_source_cost_per_1000_wafers": 5.551115123125783e-17,
+    "max_abs_diff_vs_source_log_loss": 1.211885064442142e-05,
+    "protocol": "exploratory_block_length_sensitivity",
+    "protocol_version": "research_v3_temporal_exploratory_block_length",
+    "source_results_dir": "results/research_v3/temporal_formal"
+  },
+  "runtime": {
+    "elapsed_seconds": 2.2856480999999995,
+    "finished_at_utc": "2026-11-25T23:39:01.182981+00:00",
+    "started_at_utc": "2026-11-25T23:38:58.896949+00:00"
+  },
+  "schema_version": 1,
+  "status": "success",
+  "system": {
+    "cpu_model": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 16,
+    "machine": "AMD64",
+    "os": "Windows-10-10.0.26300-SP0",
+    "release": "10",
+    "system": "Windows",
+    "version": "10.0.26300"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 7264,
+      "path": "block_length_sensitivity.csv",
+      "sha256": "d8ef33c645266bec8e0fb2ae9497be7d7b5d3cea46f841c2a823fdabbf2ef0fc"
+    },
+    {
+      "bytes": 1896,
+      "path": "resolved_config.yaml",
+      "sha256": "36c808bbe9d5e9ca2c4f3d6ad5bf4f9b0a29851b6e58b3d51294d679d98697bc"
+    },
+    {
+      "bytes": 572,
+      "path": "run_metadata.csv",
+      "sha256": "b6bd06f63af0cf73cca18659f3a65ccbc4e2a5b6f47de9375a60c287f9bac300"
+    },
+    {
+      "bytes": 5607,
+      "path": "run_provenance.json",
+      "sha256": "be30bb10f23102cfc3acc33c418d76ac2290ee6a44acb0caaab91d6ef49a8f5e"
+    }
+  ],
+  "generated_at_utc": "2026-11-25T23:39:01.182981+00:00",
+  "manifest_self_included": false,
+  "schema_version": 1
+}

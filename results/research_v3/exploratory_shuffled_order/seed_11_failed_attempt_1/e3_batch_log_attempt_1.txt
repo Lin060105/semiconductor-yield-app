@@ -1,0 +1,88 @@
+[E3 seed 1] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_01.
+[E3 seed 2] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_02.
+[E3 seed 3] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_03.
+[E3 seed 4] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_04.
+[E3 seed 5] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_05.
+[E3 seed 6] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_06.
+[E3 seed 7] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_07.
+[E3 seed 8] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_08.
+[E3 seed 9] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_09.
+[E3 seed 10] starting
+[temporal window 1/4] selecting on past validation
+[temporal window 2/4] selecting on past validation
+[temporal window 3/4] selecting on past validation
+[temporal window 4/4] selecting on past validation
+Temporal evaluation completed. Artifacts saved to D:\ai操作專題\AutoML_Semiconductor_Yield_forClaude\results\research_v3\exploratory_shuffled_order\seed_10.
+[E3 seed 11] starting
+[temporal window 1/4] selecting on past validation
+Exception ignored in: <function Image.__del__ at 0x000002D3001E7A60>
+Traceback (most recent call last):
+  File "D:\anaconda3\envs\semiconductor_env\lib\tkinter\__init__.py", line 4017, in __del__
+    self.tk.call('image', 'delete', self.name)
+RuntimeError: main thread is not in main loop
+Exception ignored in: <function Variable.__del__ at 0x000002D3002C2160>
+Traceback (most recent call last):
+  File "D:\anaconda3\envs\semiconductor_env\lib\tkinter\__init__.py", line 363, in __del__
+    if self._tk.getboolean(self._tk.call("info", "exists", self._name)):
+RuntimeError: main thread is not in main loop
+Exception ignored in: <function Variable.__del__ at 0x000002D3002C2160>
+Traceback (most recent call last):
+  File "D:\anaconda3\envs\semiconductor_env\lib\tkinter\__init__.py", line 363, in __del__
+    if self._tk.getboolean(self._tk.call("info", "exists", self._name)):
+RuntimeError: main thread is not in main loop
+Exception ignored in: <function Variable.__del__ at 0x000002D3002C2160>
+Traceback (most recent call last):
+  File "D:\anaconda3\envs\semiconductor_env\lib\tkinter\__init__.py", line 363, in __del__
+    if self._tk.getboolean(self._tk.call("info", "exists", self._name)):
+RuntimeError: main thread is not in main loop
+Exception ignored in: <function Variable.__del__ at 0x000002D3002C2160>
+Traceback (most recent call last):
+  File "D:\anaconda3\envs\semiconductor_env\lib\tkinter\__init__.py", line 363, in __del__
+    if self._tk.getboolean(self._tk.call("info", "exists", self._name)):
+RuntimeError: main thread is not in main loop
+Tcl_AsyncDelete: async handler deleted by the wrong thread
