@@ -538,6 +538,34 @@ Q5–Q9 尚未回答，製作時照下表的預設做法進行。
 - 【確認】時序 top-20% lift 逐窗為 2.14、0.83、0.56、2.46；窗 2 的 ROC-AUC 為 0.507。
 - 【更正】第 4 節 P2 原寫「32 個候選裡有 15 個選到全不攔」，正確是 13 個（`validation_tp` 與 `validation_fp` 都是 0 的列數）；已改。
 
+### 8.2 Opus 5.5 執行紀錄（2026-11-26）
+
+T1–T6 完成；T7 中屬於 Opus 的 BibTeX 與引用核對完成。全部 commit 在 `research-v3` 分支，`main` 沒有動，**尚未 push**。
+
+| 任務 | 狀態 | 證據 |
+| --- | --- | --- |
+| T1 工作副本與基準 | 完成，兩輪驗證 | `MEMORY.md` 的 T1 一節；53 passed、flake8 0、兩個 validator 通過（14／10 檔） |
+| T2 版本控制 | 完成 | 分批 commit；乾淨 clone + 全新 `.venv` 跑完 CI 每一步都通過（兩次）；發現並修正結果檔 CRLF 會被 git 改寫、導致 manifest 對不上的問題（`.gitattributes` 對 `results/research_v2/**`、`results/research_v3/**` 設 `-text`） |
+| T3 文件一致化 | 完成 | P7 表全部處理；稿件摘要 16 個數字對回 CSV 全部吻合；`generate_research_v3_manuscript_assets.py` 重跑後 5 張圖與摘要逐位元相同 |
+| T4 legacy 整理 | 完成（demo 刻意留在根目錄，原因見 `MEMORY.md`） | `step1.py` 已刪；PyCaret 腳本在 `legacy/`；可執行路徑與對外文件已無 0.865／0.943／"Production Ready" |
+| T5 clean rerun | 完成 | `docs/clean_rerun_comparison_zh.md`；`temporal_formal_clean/`、`formal_clean/` 皆 `git_dirty=false`，稿件用到的數字全部重現 |
+| T6 A1–A5 | 完成，**沒有找到洩漏** | `docs/independent_audit_zh.md` 最後兩節；新測試經 mutation 檢查確認抓得到洩漏；pytest 65 passed |
+| T6 E1–E4 | 全部執行完成 | `docs/exploratory_results_summary.md`（腳本產生）；與計畫不同之處記在 `docs/exploratory_analysis_plan.md` 第 8 節（共 7 項，含 E3 第一批在種子 11 崩潰後補跑） |
+| T7 BibTeX 與引用核對 | 完成，留 2 項 TODO | `docs/references.bib`（17 筆，每筆附查證來源）；稿件參考文獻修正 5 處 |
+
+**交給 Fable 5.2 第二批的事項**
+
+1. 判讀 T5：稿件數字全部重現；唯一不穩定的是描述性的 calibration intercept／slope（nested fold 0 重跑時 BFGS 不收斂變成 NaN；temporal 窗 1 差 1e-5）。請決定投稿引用原目錄或 `*_clean` 目錄，以及稿件是否要註明。
+2. 判讀 E1–E4 並寫入稿件（獨立小節，建議標題 "Post hoc exploratory analyses"）與 `docs/project_report_zh.md` 第 7、8 節。摘要檔中的「事前規則套用結果」只是機械套用，判讀時請特別注意：E3 打亂後各窗的盛行率與時序窗不同（no-review 成本較高），E1 的固定 logistic 雖低於正式程序但仍高於 no-review（+9.1）。
+3. 稿件參考文獻已修正的部分（Holm 的 DOI 無效已移除、Kapoor 改引 *Patterns* 2023 正式版、Zhou 第二作者為 Pan, J.、Zhai 補完整標題）若影響內文請一併檢查；`references.bib` 的 TODO：Holm 的期號與 JSTOR 連結無法自動查證；Zhai 另有一篇作者名單不同的同名會議論文，需決定引用哪一版。
+4. `docs/project_tutorial.md` 改寫成 v3 口頭報告指南（T7 第 2 步）尚未做，內容屬於結果解讀，留給 Fable。
+5. Fable 完成後，Opus 再做一次 T7 總驗證，把 push 前的變更摘要給 Lin 確認後才 push。
+
+**需要 Lin 處理的事項**
+
+- 需要批次刪除、所以沒有動的檔案（都已被 `.gitignore` 排除或不影響研究）：根目錄與 `reports/` 的 `secom_processed.csv`（與 `data/` 那份相同；`utils.py` 把它們當備援路徑，刪前要先改 `utils.py`）、`research_v2_smoke/`、`results/research_v2_smoke/`、`results/` 根層 18 個舊 v2／SHAP 檔、`results/research_v3/` 下 `smoke`、`temporal_smoke`、`metrics_inference_*`、`claude_smoke_*` 等 smoke 目錄。
+- push 之前：`research-v3` 分支會把 `HANDOFF.md`、`MEMORY.md`、`CLAUDE.md` 等內部筆記一起公開，請確認可以接受。
+
 ## 附：本次沒有讀到的內容總表
 
 - `venv/`（18,942 檔，第三方套件）、兩個 `.git/` 的內部物件。

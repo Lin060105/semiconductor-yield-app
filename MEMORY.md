@@ -41,6 +41,7 @@
 
 - 2026-11-13：建立本檔。
 - 2026-11-17：Fable 5.2 完成第一批文件（模擬審稿、稿件修訂、探索性分析計畫、中文報告初稿）。
+- 2026-11-26：Opus 5.5 完成 T1–T6 與 T7 的引用核對（`research-v3` 分支，未 push）；細節見下方 T1–T7 各節與 HANDOFF 第 8.2 節。
 
 ## 2026-11-17 新增的決策與原因
 
@@ -72,3 +73,13 @@
 - `step1.py` 已從工作樹刪除（Q3）；PyCaret 舊腳本移到 `legacy/`（附 README）。**Streamlit demo（`app.py`、`utils.py`、`output/`、`reports/`）刻意留在根目錄**：搬走會讓 Streamlit Cloud 的入口、Dockerfile 的 `CMD` 與 devcontainer 失效；改用 README 與 Dockerfile 註解標示為 legacy。
 - **沒有刪除的重複／殘留檔（批次刪除需 Lin 手動處理）**：根目錄與 `reports/` 的 `secom_processed.csv`（與 `data/` 那份相同，`utils.py` 把它們當備援路徑）、`research_v2_smoke/`、`results/research_v2_smoke/`、`results/` 根層 18 個舊 v2／SHAP 檔、`results/research_v3/` 下的舊 smoke 目錄。後三類已被 `.gitignore` 排除，不影響版本控制。
 - v2 最佳組合 10 個 seed 有 5 個選到門檻格點下界 0.05（320 次中 153 次）；已寫入 `docs/independent_audit_zh.md`。
+
+## 2026-11-26 T5–T7（Opus 5.5）
+
+- **provenance 的 `git_dirty` 來自 `git status`（含 untracked）**，所以同一批連續執行時，前一次的輸出目錄會讓下一次被記成 dirty。做法：T5 每跑完一個就先 commit；exploratory 輸出目錄在 `.gitignore` 預設忽略，驗證後用 `git add -f` 納管。
+- **clean rerun 的結論**：稿件用到的數字全部重現。殘餘差異來自 RF／梯度提升在 `n_jobs=-1` 下多執行緒加總（約 1e-16），以及由此觸發的 calibration intercept／slope 擬合不穩（BFGS 的 success 旗標會因 1 ULP 擾動翻轉，200 次中 3 次）。這兩個指標只能當描述性、不可逐位重現的數字。
+- nested 正式重跑在與其他工作同時執行時花了約 5.5 小時（單獨執行約 2 小時）。
+- **同一個行程連續跑多次 temporal runner 會在 Windows 崩潰**（matplotlib Tk 後端，`Tcl_AsyncDelete`，約第 11 次）。批次腳本要先 `matplotlib.use("Agg")`；單次 CLI 執行不受影響。
+- **A4 之後 temporal 推論的 log loss CI 上界是 0.152179**（正式檔記錄 0.152167，舊程式同時間列順序未定義）；primary 與 Brier 不變。正式目錄不回改。
+- 引用核對：Holm (1979) 稿件原用的 DOI `10.2307/4615733` 在 doi.org 與 Crossref 都查不到；Kapoor & Narayanan 已正式發表於 *Patterns* 2023；Zhou (2023) 第二作者是 Pan, Jieming（ICASSP metadata 把姓名順序弄反）。查證用 Crossref／DataCite／arXiv API 與 OpenAlex；jstor.org 會擋自動查詢。
+- Exploratory 結果（E1–E4）只執行與彙整，判讀與寫入稿件留給 Fable 5.2（HANDOFF 第 8.2 節）。
