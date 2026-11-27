@@ -46,6 +46,7 @@
 - 2026-11-26：T7 總驗證完成（兩輪全部通過，HANDOFF 第 8.4 節）。Lin 看過變更摘要後同意，`research-v3` 以新分支 push 到公開 repo（遠端 HEAD `0d2a6e1`）；`main` 仍是第一代內容，要不要合併由 Lin 決定。
 - 2026-11-26：push 紀錄 commit `119262e` 也已 push。之後 Lin 把其餘決定全部交給 Claude，見下方「Lin 把決定交給 Claude」一節與 HANDOFF 7.0 最後一項。
 - 2026-11-27：Lin 不做外部審查，改由 Claude 自我複核並修正 3 類措辭（同上一節）。
+- 2026-11-27：Lin 同意後，`main` 以 fast-forward 合併到 `research-v3`（GitHub 首頁改為研究版；第一代留在歷史）。之後仍在 `research-v3` 工作，公開時再 fast-forward `main`。
 
 ## 2026-11-17 新增的決策與原因
 
