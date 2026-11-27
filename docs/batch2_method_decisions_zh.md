@@ -2,6 +2,7 @@
 
 - 日期：2026-11-26。執行：Claude（Opus 5.5）。
 - 用途：列出第二批工作中所有「需要判斷」的決定，方便 Lin 交給外部審查（ChatGPT）逐項檢查。每項都寫出決定、理由、證據位置，以及審查時最該挑戰的地方。
+- 2026-11-27 更新：Lin 決定不做外部審查。文末的 7 個問題改由 Claude 自我複核，見最後一節；那**不等於獨立審查**。
 - 範圍：`HANDOFF.md` 第 8.2 節「交給 Fable 5.2 第二批的事項」第 1–4 項，加上最終數字稽核。
 - 數字都可以用 `.venv\Scripts\python.exe scripts/audit_report_numbers.py` 重算核對（361 項檢查全部通過，稿件、報告、口頭指南中沒有未涵蓋的小數）。
 
@@ -117,3 +118,17 @@
 5. D5：計畫外的濃縮倍數（enrichment）是否是合適的盛行率調整？有沒有更好的描述量？
 6. D6：E4 顯示 Brier 次要結論對區塊長度敏感，摘要是否應該提到？
 7. D8：Holm 不列期號、Zhai 引 arXiv 版，是否符合一般投稿慣例？
+
+## 自我複核（2026-11-27，Claude Opus 5.5）
+
+Lin 決定不做 ChatGPT 外部審查（原話：「我沒有要chatgpt審查」）。以下由同一個模型重新檢查上面 7 個問題，並回頭讀程式與結果檔，不只靠原本的推理。這**不等於獨立審查**，同一個模型可能重複同樣的盲點。
+
+| 問題 | 結論 | 依據 | 修改 |
+| --- | --- | --- | --- |
+| 1. D1 | 維持。報告值逐位相同，換引用來源不改變任何數字 | `docs/clean_rerun_comparison_zh.md` | 無 |
+| 2. D2 | 「不能解釋抓不到不良品」的強度恰當：兩個固定模型最多抓到 35 片中的 3 片。但「重選增加了誤報成本」寫得太廣，只對固定 logistic 成立（29 比 44 次）；固定 random forest 的誤報反而較多（54 比 44 次），多抓到 1 片 | `temporal_formal`、`exploratory_fixed_logistic`、`exploratory_fixed_rf` 的 `temporal_test_predictions.csv`（`y_true`、`y_pred`） | 稿件 5.6 的 E1 段與綜合段、報告 7.2 小結與 7.6、口頭指南的對照表，改成只對固定 logistic 這樣說 |
+| 3. D3 | 推導漏了一個條件。`ScoreCalibrator` 是對原始分數擬合 logistic 函數，斜率沒有限制為正；斜率為負時排序會反轉，決策就會不同。另外，isotonic 校準不是嚴格遞增，會產生同分，也可能改變決策（時序評估沒有用 isotonic）。實測：兩種模型 × 兩種校準 × 4 個視窗，校準前後的測試分數排序完全一致（Spearman 等於 1、沒有反轉、沒有新增同分），所以本研究的結論成立 | `experiments/nested_protocol.py` 的 `ScoreCalibrator`；`exploratory_fixed_*` 與 `exploratory_calibration_*` 的 `temporal_test_predictions.csv`，依 `window_id`、`source_row_id` 對齊後比較 `fail_score` 的排序 | 稿件 5.6 的 E2 段、報告 7.3 補上「斜率為正」的條件與實測結果 |
+| 4. D4 | 大致維持。措辭只描述程式與 CSV 可以驗證的事實，沒有說「選校準版就會改善」。但第 2 點「RF 雙胞胎的成本差異來自種子」同樣依賴第 3 題的斜率條件；正式搜尋裡 RF 校準器的斜率無法直接從結果檔驗證，只知道 E2 的每次執行都是正的 | 稿件 5.2、5.6、Limitations；`temporal_formal/validation_selection.csv` | 稿件 5.6、報告 7.3 的這句改成「只要斜率為正（E2 每次都是）」 |
+| 5. D5 | 這個量就是送檢群的 lift（送檢群不良率 ÷ 整體不良率）。稿件第 2、4.5 節已經用 lift，所以改用同一個名稱。另一個可用的量是拿送檢群不良率直接和 6.7% 損益兩平點比較，但它回答的是「划不划算」；這裡要回答「差距是不是只是盛行率造成」，lift 比較對題 | 稿件 4.5 節的 lift 定義 | 稿件 5.6 的 E3 段、報告 7.4 加上「lift」這個名稱 |
+| 6. D6 | 維持，不放進摘要。摘要報告的是事前設定的分析；看過 E4 才改摘要，本身就是事後修改。敏感度已寫在 5.6 與 Limitations | `docs/exploratory_analysis_plan.md` 第 5 節 | 無 |
+| 7. D8 | 維持。只列卷與頁數是常見格式；引用實際讀過的 arXiv 版是誠實的做法。投稿時若期刊要求引用同儕審查版，要先讀過會議版再改 | `docs/references.bib` | 無 |
