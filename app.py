@@ -204,7 +204,9 @@ with tab4:
 
     shap_img_path = REPO_ROOT / "reports" / "SHAP Summary.png"
     if shap_img_path.exists():
-        st.image(str(shap_img_path), caption="SHAP Summary Plot", use_container_width=True)
+        # The demo pins streamlit==1.31.1, whose st.image has use_column_width,
+        # not use_container_width (passing the latter raises TypeError).
+        st.image(str(shap_img_path), caption="SHAP Summary Plot", use_column_width=True)
     else:
         st.info(f"SHAP Summary image not found at `{shap_img_path}`.")
 
@@ -280,7 +282,7 @@ with tab5:
         with (col1 if i % 2 == 0 else col2):
             st.markdown(f"#### {title}")
             if path.exists():
-                st.image(str(path), use_container_width=True)
+                st.image(str(path), use_column_width=True)
             else:
                 st.info(f"Image not found: {path}")
 

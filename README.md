@@ -1,6 +1,6 @@
 # Semiconductor Yield Prediction Research Prototype
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://semiconductor-yield-app-tmyu9jwd7kii2zndseugtq.streamlit.app)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://semiconductor-yield-app-mw4jsvcuklcgwpcnqmy7gq.streamlit.app)
 [![Python](https://img.shields.io/badge/Python-3.9.x-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)

@@ -31,6 +31,7 @@
 - `run_experiment.py` 與 `config.yaml` 在 v2 時期是 v2 的入口與設定，v3 時被改成 nested CV 專用，v2 另外改名為 `run_research_v2.py` 與 `config_research_v2.yaml`；部分文件沒跟著改。
 - 第一代的 `step1.py` 把模型比較數字寫死後畫圖，當時真實的 PyCaret 結果 recall 是 0。
 - 2026-11-27 合併進 `main` 後 GitHub CI 第一步就失敗：`ubuntu-latest` 已換成 Ubuntu 26.04，`actions/setup-python` 沒有 3.9 的 build。已把 `.github/workflows/ci.yaml` 固定為 `ubuntu-24.04`（有 3.9.25）。CI 只在 push 到 `main`／`master` 或對它們開 PR 時執行，所以推 `research-v3` 時看不到這個問題。等 GitHub 停用 24.04 時會再壞，因為 Python 3.9 已停止維護，而研究環境規定只用 3.9。
+- 線上 demo（`https://semiconductor-yield-app-mw4jsvcuklcgwpcnqmy7gq.streamlit.app`，從 `main` 部署，Streamlit Cloud 用 Python 3.10）在 SHAP 分頁丟出 `TypeError`：`app.py` 對 `st.image` 傳了 `use_container_width`，但 demo 固定用 streamlit 1.31.1，那一版只有 `use_column_width`。舊的 `main` 也是同一行，所以合併前就壞了；2026-11-27 改成 `use_column_width`。README 徽章原本連到另一個打不開的 app 網址，已改成這個。
 
 ## 外部資源
 
