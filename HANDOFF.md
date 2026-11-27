@@ -474,6 +474,7 @@ Legacy demo（不是研究流程）：`pip install -r requirements-legacy.txt` �
 - **2026-11-26：其餘決定全部交給 Claude**（Lin：「全部都你來決定，我根本不了解這個專題」）。Claude（Opus 5.5）的決定：
   - Q5：維持繁體中文 Markdown 報告＋英文 Markdown 稿。沒有交付對象與期限（Q1），轉 Word／簡報等真的需要時再做。
   - Q6：這一輪不加第二個資料集，列為 future work。它是期刊等級最大的缺口（`docs/project_report_zh.md` 第 8、9 節），但等於一個新研究；Lin 讀懂現有結果之前擴大範圍，只會更難掌握。
+    - **2026-11-28 改為先查可行性**：Lin 表示要等全部完成後才讀（「我沒有要讀懂，等全部好了我再來讀」），上面的理由不再成立。G4 調查結果與事前寫定的做／不做規則在 `docs/second_dataset_feasibility_zh.md`；最有希望的候選（Infineon／KAI，Zenodo）要下載後才能判斷，下載需 Lin 同意。
   - Q7：Streamlit demo 維持 T4 的處理（留在根目錄，標明與研究無關）。
   - Q8：沿用同一個 repo，研究版在 `research-v3` 分支（已 push）。
   - Q9：已確認可用。`.venv` 以 `D:\anaconda3\envs\semiconductor_env`（CPython 3.9.25）建立，T7 兩輪驗證都通過。
@@ -544,7 +545,7 @@ Q5–Q9 已在 2026-11-26 交給 Claude 決定（見上一項）；下表保留�
 - 【確認】`tests/test_temporal_protocol.py` 的 `test_future_test_labels_cannot_change_locked_temporal_selection` 沒有真的測到未來標籤（建立了 `changed_future_y` 卻沒使用）。實際風險低，但測試要重寫（A1）。
 - 【確認】nested 的洩漏測試只翻轉 test 標籤，沒改 test 特徵（A2 補）。
 - 【確認】research v2 的「最佳模型」是依 test 成本挑的（`experiments/research_runner.py:339-343`），recall 0.790、cost 1156.0 偏樂觀；引用處要加註（併入 T3）。
-- 【未做】G3 文獻查證、G4 第二資料集可行性都需要上網，尚未進行。
+- 【未做】G3 文獻查證、G4 第二資料集可行性都需要上網，尚未進行。（G3 已在 T7 完成，見 8.2；G4 的網路調查在 2026-11-28 完成，見 7.0 的 Q6。）
 
 第一批新增的檢查發現（已寫入上述文件，本文件第 4 節沒有的）：
 
