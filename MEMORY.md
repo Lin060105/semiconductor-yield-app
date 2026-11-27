@@ -36,7 +36,7 @@
 ## 外部資源
 
 - 資料集：UCI SECOM，dataset ID 179，DOI 10.24432/C54305，授權 CC BY 4.0（專案的 MIT 授權不涵蓋資料）。
-- 公開 repo：`https://github.com/Lin060105/semiconductor-yield-app`（目前內容推測仍是第一代）。
+- 公開 repo：`https://github.com/Lin060105/semiconductor-yield-app`（2026-11-27 起 `main` 是研究版，第一代留在 git 歷史）。
 - Python 3.9 來源環境：`D:\anaconda3\envs\semiconductor_env`。
 
 ## 更新紀錄
@@ -49,6 +49,7 @@
 - 2026-11-26：push 紀錄 commit `119262e` 也已 push。之後 Lin 把其餘決定全部交給 Claude，見下方「Lin 把決定交給 Claude」一節與 HANDOFF 7.0 最後一項。
 - 2026-11-27：Lin 不做外部審查，改由 Claude 自我複核並修正 3 類措辭（同上一節）。
 - 2026-11-27：Lin 同意後，`main` 以 fast-forward 合併到 `research-v3`（GitHub 首頁改為研究版；第一代留在歷史）。之後仍在 `research-v3` 工作，公開時再 fast-forward `main`。
+- 2026-11-28：收尾檢查發現對外文件落後：`CHANGELOG.md` 仍寫「clean-tag rerun is planned」，也沒記 T4–T7 與 CI／demo 修正；四份 2026-07-14 的舊文件（投稿成熟度、審稿風險、推論稽核、稿件一致性核對）把已完成的乾淨重跑與固定模型對照列成待辦；README 沒寫主要結果，也沒指到稿件與中文報告。已補 CHANGELOG、在四份舊文件開頭加「歷史文件」標示（與 `docs/research_progress_report_zh.md` 相同做法）、README 加 Main Result 與 Where to Read。教訓：完成某項待辦時，要回頭搜尋列出它的舊文件與 CHANGELOG。
 
 ## 2026-11-17 新增的決策與原因
 

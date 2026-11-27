@@ -1,5 +1,7 @@
 # Research v3 指標與統計推論稽核
 
+> **歷史文件（寫於 2026-11 的乾淨重跑之前）。** 「稽核限制」一節提到的 clean-tag rerun 之後已完成，稿件用到的數字全部重現（`docs/clean_rerun_comparison_zh.md`）。最新狀態見 `docs/project_report_zh.md` 第 8 節。
+
 稽核日期：2026-07-14
 
 ## 稽核結論

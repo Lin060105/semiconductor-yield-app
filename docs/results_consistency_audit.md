@@ -1,5 +1,7 @@
 # Research v3 Manuscript Results Consistency Audit
 
+> **歷史文件（2026-07-14 的核對，對象是當時的稿件）。** 稿件之後經過多次修訂（例如新增 5.6 節的探索性分析），這份核對不涵蓋目前的稿件；目前的數字核對以 `scripts/audit_report_numbers.py` 為準，它把稿件、中文報告與口頭報告指南裡的數字對回結果 CSV。「最終 audit 判定」一節提到的 dirty worktree 限制，已由乾淨 commit 重跑補強（`docs/clean_rerun_comparison_zh.md`）。
+
 本文件記錄 `docs/manuscript_draft.md` 與兩套 research v3 正式輸出的核對結果。主稿的 primary evidence 只能來自 temporal formal CSV；nested-CV formal CSV 只能作為 secondary evidence。research_v2、legacy `reports/` 與 Streamlit/PyCaret artifacts 不納入主稿數字。
 
 ## 驗證來源

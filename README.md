@@ -12,6 +12,18 @@ Research v3 adds a deployment-like temporal protocol as the primary evaluation. 
 
 The project is not production ready. The SECOM dataset is small, contains only 104 failed samples, and uses anonymized sensor features. SHAP outputs, when regenerated for research_v2, should be treated as diagnostic associations rather than causal proof of process root cause.
 
+## Main Result
+
+Under the primary temporal protocol, the selected procedure was not cheaper than reviewing no wafers, and it detected 2 of the 35 fails in the future test windows. In the secondary nested-CV benchmark, it had a lower mean cost than a logistic-regression baseline, but the difference was inconclusive. The contribution is a reproducible benchmark and an explicit negative temporal stress test, not a new algorithm.
+
+## Where to Read
+
+- `docs/manuscript_draft.md`: English manuscript draft with methods, results, post hoc exploratory analyses (Section 5.6), and limitations.
+- `docs/project_report_zh.md`: Traditional Chinese project report for readers new to the project.
+- `docs/project_tutorial.md`: Traditional Chinese oral-presentation guide.
+- `docs/exploratory_results_summary.md`: generated summary of the post hoc exploratory analyses E1-E4.
+- `docs/clean_rerun_comparison_zh.md`: comparison of the formal runs with their clean-commit reruns.
+
 ## What Is Included
 
 - A legacy Streamlit demo app (first-generation PyCaret model) for batch pass/fail prediction, threshold tuning, fail ranking, and SHAP visualization. The demo model is unrelated to the research results below.

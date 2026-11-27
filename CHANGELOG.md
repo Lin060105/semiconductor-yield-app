@@ -24,10 +24,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   independent recomputation script for the v3 results.
 - Manuscript draft, simulated review, independent audit, pre-specified
   exploratory analysis plan, and a draft Chinese project report in `docs/`.
+- Clean-commit reruns of both research v3 protocols
+  (`results/research_v3/temporal_formal_clean/`,
+  `results/research_v3/formal_clean/`, `git_dirty=false`); every value
+  reported in the manuscript was reproduced
+  (`docs/clean_rerun_comparison_zh.md`).
+- Leakage tests showing that changed future test labels and features cannot
+  change the locked temporal or nested-CV selection, and that preprocessing
+  is fit on training rows only (A1-A3 in `docs/independent_audit_zh.md`).
+- Post hoc exploratory analyses E1-E4 (fixed model, calibration penalty,
+  shuffled order, bootstrap block length) in
+  `results/research_v3/exploratory_*`, summarized in
+  `docs/exploratory_results_summary.md` and manuscript Section 5.6. They are
+  labeled exploratory and do not change the primary result.
+- A `platt_unpenalized` calibration method for `ScoreCalibrator`, used only
+  by E2; the formal configurations still use the penalized `sigmoid` method.
+- Verified references (`docs/references.bib`) and
+  `scripts/audit_report_numbers.py`, which traces the numbers in the
+  manuscript, the Chinese report, and the oral-presentation guide to the
+  result CSVs.
 
 ### Changed
 - CI now installs the hashed lock on Python 3.9, verifies raw data, lints
   `experiments/`, runs pytest, and runs and validates a nested-CV smoke run.
+- CI runs on `ubuntu-24.04`: `ubuntu-latest` now resolves to Ubuntu 26.04,
+  for which `actions/setup-python` provides no Python 3.9.
+- Temporal inference orders rows with equal timestamps by `source_row_id`, so
+  its results no longer depend on the input row order (A4).
+- First-generation PyCaret scripts moved to `legacy/`.
+- `docs/project_tutorial.md` rewritten as a research v3 oral-presentation
+  guide.
 - `requirements.txt` only points to the legacy Streamlit/PyCaret set.
 - The legacy demo and README no longer describe the app as production ready
   or as a root-cause tool.
@@ -37,12 +63,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Tracked PyCaret logs, CatBoost training traces, and notebook checkpoints
   (still available in history).
+- `step1.py`, which contained hard-coded results (still available in
+  history).
+
+### Fixed
+- The Streamlit demo's SHAP tab raised `TypeError`: `st.image` was called
+  with `use_container_width`, which streamlit 1.31.1 does not accept. It now
+  uses `use_column_width`.
+- The README demo badge pointed to a URL that no longer served the app.
 
 ### Known limitations
 - Under the primary temporal protocol, the selected procedure was not
   cheaper than the no-review baseline (effect +146.0 cost per 1,000 wafers,
   95% CI [-118.6, 474.6]).
-- Both formal v3 runs recorded `git_dirty=true`; a clean-tag rerun is planned.
+- Both formal v3 runs recorded `git_dirty=true`. Clean-commit reruns
+  reproduced every value reported in the manuscript; the descriptive
+  calibration intercept and slope were not reproducible bit for bit and are
+  not reported.
 
 ## [1.0.0] - 2026-02-11
 ### Added

@@ -1,5 +1,7 @@
 # 投稿成熟度評估與完善路線（research v3）
 
+> **歷史文件（2026-07-14 的評估，寫於 2026-11 的乾淨重跑與探索性分析之前）。** 第七節「最務實的下一步」的前三項之後都已完成：稿件數字核對與參考文獻（`scripts/audit_report_numbers.py`、`docs/references.bib`）、乾淨 commit 重跑（`docs/clean_rerun_comparison_zh.md`）、固定模型的時序對照（探索性分析 E1，見 `docs/exploratory_results_summary.md`）。第 4 項的外部資料與成本訪談仍是 future work。文中的成熟度分數是當時的判斷，沒有重新評估。最新狀態見 `docs/project_report_zh.md` 第 8、9 節。
+
 ## 一、結論先行
 
 這份專題現在已經從「一般機器學習課程專案」提升為一個可審查、可重跑、誠實呈現負面結果的研究型 benchmark。它最有價值的地方不是模型分數最高，而是把資料洩漏、時間外推、成本假設、review capacity、校準、統計推論與 artifact provenance 放在同一個流程內。
