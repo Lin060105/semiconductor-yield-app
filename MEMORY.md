@@ -51,6 +51,7 @@
 - 2026-11-27：Lin 同意後，`main` 以 fast-forward 合併到 `research-v3`（GitHub 首頁改為研究版；第一代留在歷史）。之後仍在 `research-v3` 工作，公開時再 fast-forward `main`。
 - 2026-11-28：收尾檢查發現對外文件落後：`CHANGELOG.md` 仍寫「clean-tag rerun is planned」，也沒記 T4–T7 與 CI／demo 修正；四份 2026-07-14 的舊文件（投稿成熟度、審稿風險、推論稽核、稿件一致性核對）把已完成的乾淨重跑與固定模型對照列成待辦；README 沒寫主要結果，也沒指到稿件與中文報告。已補 CHANGELOG、在四份舊文件開頭加「歷史文件」標示（與 `docs/research_progress_report_zh.md` 相同做法）、README 加 Main Result 與 Where to Read。教訓：完成某項待辦時，要回頭搜尋列出它的舊文件與 CHANGELOG。
 - 2026-11-28：Lin 說「我沒有要讀懂，等全部好了我再來讀」，所以 Q6（第二個資料集）改為先查可行性。調查結果在 `docs/second_dataset_feasibility_zh.md`：最有希望的是 Infineon／KAI 的 Zenodo 資料（半導體前段、CC BY 4.0、晶圓層級 good／bad），但晶圓數、bad 數、時間戳是否為絕對時間都要下載後才知道；做／不做的三條規則已在看資料前寫定（其中 bad 晶圓至少 104 片）。
+- 2026-11-28：Lin 同意下載後檢查 Infineon／KAI：1,319 片晶圓、264 片 bad（`response.csv` 整份重複了一次，要去重），但 `timestamp` 只有 `timestamp_0`–`timestamp_175`，是製程內的第幾筆，不是日期，資料說明也沒給晶圓順序 → 不符合「能排出時間順序」，依事先規則不做第二資料集。資料只留在暫存資料夾，沒放進專案。不要事後改去試 Seagate、Bosch 備案（等於放寬標準）；除非取得有時間戳的晶圓廠資料，否則 Q6 到此結束。
 
 ## 2026-11-17 新增的決策與原因
 

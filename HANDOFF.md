@@ -474,7 +474,7 @@ Legacy demo（不是研究流程）：`pip install -r requirements-legacy.txt` �
 - **2026-11-26：其餘決定全部交給 Claude**（Lin：「全部都你來決定，我根本不了解這個專題」）。Claude（Opus 5.5）的決定：
   - Q5：維持繁體中文 Markdown 報告＋英文 Markdown 稿。沒有交付對象與期限（Q1），轉 Word／簡報等真的需要時再做。
   - Q6：這一輪不加第二個資料集，列為 future work。它是期刊等級最大的缺口（`docs/project_report_zh.md` 第 8、9 節），但等於一個新研究；Lin 讀懂現有結果之前擴大範圍，只會更難掌握。
-    - **2026-11-28 改為先查可行性**：Lin 表示要等全部完成後才讀（「我沒有要讀懂，等全部好了我再來讀」），上面的理由不再成立。G4 調查結果與事前寫定的做／不做規則在 `docs/second_dataset_feasibility_zh.md`；最有希望的候選（Infineon／KAI，Zenodo）要下載後才能判斷，下載需 Lin 同意。
+    - **2026-11-28 改為先查可行性**：Lin 表示要等全部完成後才讀（「我沒有要讀懂，等全部好了我再來讀」），上面的理由不再成立。G4 調查結果與事前寫定的做／不做規則在 `docs/second_dataset_feasibility_zh.md`；最有希望的候選（Infineon／KAI，Zenodo）要下載後才能判斷，下載需 Lin 同意。Lin 同意後（「可以下載」）檢查：時間戳只是每片晶圓製程內的第幾筆，排不出晶圓之間的先後，不符合第 2 條規則，**決定不做**，專題以 SECOM 單一資料集定稿；稿件 Limitations 與報告第 8、9 節已補上。兩個備案依事先的規則不再追。
   - Q7：Streamlit demo 維持 T4 的處理（留在根目錄，標明與研究無關）。
   - Q8：沿用同一個 repo，研究版在 `research-v3` 分支（已 push）。
   - Q9：已確認可用。`.venv` 以 `D:\anaconda3\envs\semiconductor_env`（CPython 3.9.25）建立，T7 兩輪驗證都通過。

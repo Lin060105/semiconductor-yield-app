@@ -309,7 +309,7 @@ Nested-CV remains useful as a secondary diagnostic. It shows that the full selec
 
 ## 7. Limitations
 
-- SECOM is one small public dataset with 104 fails and no external product, tool, chamber, recipe, or fab validation.
+- SECOM is one small public dataset with 104 fails and no external product, tool, chamber, recipe, or fab validation. A post hoc search for a second public dataset with wafer-level pass/fail labels and a recoverable time order found none. The closest candidate, a semiconductor front-end equipment sensor dataset (Pleschberger et al., 2020), labels every wafer but records only time steps within each process run, so it cannot support a chronological evaluation.
 - The four temporal windows contain only 4 to 18 fails each; threshold metrics are discrete and unstable. Validation segments contain 6 to 18 fails, so threshold and candidate selection are themselves noisy.
 - The temporal and nested-CV protocols differ in cost function, review cap, comparator, and search space as well as split design; their results are not a controlled comparison.
 - The sigmoid calibrator is L2-penalised and fitted to raw scores. A post hoc comparison with an unpenalised calibrator (Section 5.6, E2) found identical decisions but different probability scales; it covered two fixed candidates, not the full search.
@@ -355,6 +355,7 @@ The defensible conclusion is procedural: chronological validation, explicit sele
 - McCann, M. and Johnston, A. (2008). [SECOM Dataset](https://archive.ics.uci.edu/dataset/179/secom). UCI Machine Learning Repository. DOI: 10.24432/C54305.
 - Nadeau, C. and Bengio, Y. (2003). [Inference for the Generalization Error](https://doi.org/10.1023/A:1024068626366). *Machine Learning*, 52(3), 239-281.
 - Niculescu-Mizil, A. and Caruana, R. (2005). [Predicting Good Probabilities with Supervised Learning](https://doi.org/10.1145/1102351.1102430). ICML 2005, 625-632.
+- Pleschberger, M., Zernig, A., and Kaestner, A. (2020). [Equipment Sensor Data from Semiconductor Frontend Production](https://doi.org/10.5281/zenodo.4322353). Zenodo. DOI: 10.5281/zenodo.4322353.
 - Saito, T. and Rehmsmeier, M. (2015). [The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets](https://doi.org/10.1371/journal.pone.0118432). *PLOS ONE*, 10(3), e0118432.
 - Turney, P. D. (1995). [Data Engineering for the Analysis of Semiconductor Manufacturing Data](https://arxiv.org/abs/cs/0212040). *Proceedings of the IJCAI-95 Workshop on Data Engineering for Inductive Learning*, Montreal, Quebec, 50-59. arXiv:cs/0212040.
 - Zadrozny, B. and Elkan, C. (2002). [Transforming Classifier Scores into Accurate Multiclass Probability Estimates](https://doi.org/10.1145/775047.775151). KDD 2002, 694-699.

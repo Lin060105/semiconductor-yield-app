@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/audit_report_numbers.py`, which traces the numbers in the
   manuscript, the Chinese report, and the oral-presentation guide to the
   result CSVs.
+- A survey of public second datasets with go/no-go rules fixed before any
+  data was inspected (`docs/second_dataset_feasibility_zh.md`). The closest
+  candidate has wafer-level labels but no wafer time order, so no second
+  dataset was added; the manuscript Limitations record this.
 
 ### Changed
 - CI now installs the hashed lock on Python 3.9, verifies raw data, lints
