@@ -480,6 +480,7 @@ Legacy demo（不是研究流程）：`pip install -r requirements-legacy.txt` �
   - 外部審查：仍然要做（Lin 的全域規則是 Claude 的產出都交給 ChatGPT 檢查）。Lin 只負責把 `docs/batch2_method_decisions_zh.md`、`docs/manuscript_draft.md`、`docs/exploratory_results_summary.md` 交給 ChatGPT，再把回覆貼回來；逐條核對、修改、重跑稽核由 Claude 做，說錯的意見不照改。
     - **2026-11-27 取消**：Lin 表示不做 ChatGPT 審查（「我沒有要chatgpt審查」）。改由 Claude 自我複核 7 個問題（同一個模型，不等於獨立審查），結果在 `docs/batch2_method_decisions_zh.md` 最後一節：修正 E1「重選增加誤報」寫得太廣的措辭、補上 E2「校準斜率為正」的條件與實測（RF 雙胞胎「差異來自種子」那句也加上同樣條件），E3 的描述量改用 lift 這個名稱；其餘 3 題維持。合併 `main` 因此不再等外部審查。
     - **2026-11-27 已合併**：Lin 看過摘要後同意（「公開成 main」），`main` 以 fast-forward 前進到 `research-v3`，沒有改寫歷史，第一代內容留在 git 歷史中。之後仍在 `research-v3` 上工作，要公開時再 fast-forward `main`。
+    - 合併後 GitHub CI 失敗，原因是 `ubuntu-latest` 換成 26.04、沒有 Python 3.9；`ci.yaml` 已固定為 `ubuntu-24.04`（細節見 `MEMORY.md`「已知問題的成因」）。
   - 合併進 `main`：外部審查的修改完成後再合併，避免公開兩次。`main` 是 `research-v3` 的祖先，可以 fast-forward。demo 相關檔案在兩個分支間只有顯示文字與註解的差異，外加 `app.py` 多一個說明框、刪掉一行沒用到的 `import os`；`requirements.txt` 改為引用 `requirements-legacy.txt`，套件版本與 `main` 相同，只少了 pytest、flake8，多了 PyYAML、imbalanced-learn。Streamlit Cloud 的部署設定沒有查證，合併後要確認 demo 仍能啟動。
   - 8.3 節列給 Lin 的手動批次刪除：不做。那些檔都被 `.gitignore` 排除、不影響研究，刪除又需要批次操作。
   - Q1 的交付對象是 Lin 本人，而 Lin 表示還不了解專題，所以之後的工作以「讓 Lin 讀得懂、講得出來」為優先。
